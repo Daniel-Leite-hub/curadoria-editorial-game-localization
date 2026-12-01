@@ -1,20 +1,114 @@
-# Editorial Game Localization Pipeline (`JA + EN → PT-BR`)
+<p align="center">
+  <img src="docs/assets/banner-en.png" alt="Editorial Game Localization Pipeline (JA + EN → PT-BR)" width="100%">
+</p>
 
-[![CI](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml/badge.svg)](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml)
-[![Python 3.10+ (Stdlib Only)](https://img.shields.io/badge/Python-3.10%2B%20(stdlib%20only)-3776AB?logo=python&logoColor=white)](scripts/)
-[![Tests: 69 Passing](https://img.shields.io/badge/Tests-69%20Unit%20%26%20CLI%20Tests-2ea44f)](scripts/tests/test_curadoria.py)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Methodology: ISO 17100 / MQM](https://img.shields.io/badge/Methodology-ISO%2017100%20%2F%20MQM-purple)](references/red_team.md)
+<p align="center">
+  <a href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml"><img src="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-0ea5e9?logo=githubpages&logoColor=white" alt="Live Demo"></a>
+  <a href="scripts/"><img src="https://img.shields.io/badge/Python-3.10%2B%20(stdlib%20only)-3776AB?logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="scripts/tests/test_curadoria.py"><img src="https://img.shields.io/badge/Tests-69%20Passing-2ea44f" alt="69 Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
+  <a href="references/red_team.md"><img src="https://img.shields.io/badge/Methodology-ISO%2017100%20%2F%20MQM-purple" alt="ISO 17100 / MQM"></a>
+</p>
 
 > 🌐 **Language:** [**Português (BR)**](README.md) | English
-
-A **deterministic context-engineering and sociolinguistic framework** for **two-pass direct game localization** from a **Sovereign Japanese (`JA`) + Structural English (`EN`) dyad into Brazilian Portuguese (`PT-BR`)**, designed for high-reasoning LLMs and agentic workflows.
-
-Built with **~4,250 lines of zero-dependency Python** (`stdlib` only) and backed by **69 automated regression tests**, this project solves real-world failure modes of LLM-assisted game localization — **Post-Editese**, **Context Rot**, **Voice Drift**, **EN-pivot flattening of *yakuwarigo***, **broken procedural tokens (`{weapon}`, `{item}`)**, and **self-preference bias in QA**.
+> 🚀 **Zero setup required:** [**Launch the Interactive Browser Demo (GitHub Pages) ↗**](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/)
 
 ---
 
-## Why This Exists (Problems Solved)
+## In 15 Seconds: What Does This Project Do?
+
+Translating large narrative games (**50,000+ dialogue lines**) with LLMs routinely breaks in production: procedural code variables cause grammatical bugs at runtime (`"Equipe seu {weapon}"`), distinct characters lose their voices over dozens of hours, and massive glossaries burn context tokens.
+
+This repository is a **deterministic context-engineering and QA automation tool built in pure Python + SQLite** that prevents those failures before any line reaches the game's database:
+
+* **~4,250 lines of zero-dependency Python (`stdlib`)** — runs anywhere with zero `pip install`.
+* **69 automated regression tests** running continuously on **GitHub Actions** (Python 3.10, 3.12, and 3.13).
+* **~40% fewer context tokens** per scene via dynamic pruning of inactive cast members and MT drafts.
+* **Deterministic Hard Gate** blocking corrupted tags, procedural variable gender collisions (`{weapon}`), subtitle CPS violations, and terminology drift.
+
+---
+
+## Technical Pillars & Capabilities
+
+| Domain | What the System Delivers | Stack & Practices |
+| :--- | :--- | :--- |
+| **Backend & Data Engineering** | Modular CLI over SQLite with automatic schema migration, atomic file replacement (`os.replace`), rolling timestamped backups, **SHA-256** audit trails, and SQL injection hardening (`?mode=ro` + strict identifier regex). | `Python 3.10+`, `SQLite`, `CLI`, `Atomic I/O`, `SHA-256` |
+| **Quality & DevOps (CI/CD)** | **69 unit and end-to-end CLI integration tests**, 1-command isolated demo pipeline, and multi-version continuous integration on GitHub Actions. | `unittest`, `GitHub Actions`, `Deterministic QA`, `Regression` |
+| **Applied AI & Context Engineering** | Dynamic context pruning (*Scene Spotlight*), pre/post-LLM deterministic guardrails, *Context Rot* detection, and cross-model auditing (**ISO 17100 / MQM**). | `LLMs`, `Context Engineering`, `Guardrails`, `MQM` |
+| **Architecture & Documentation** | Versioned JSON/SQLite contracts, role-based *Progressive Disclosure* docs, quality benchmarks, and bilingual documentation (`PT-BR` / `EN`). | `JSON Schemas`, `Clean Docs`, `GitHub Pages` |
+
+---
+
+## Before vs. After Showcase (Real In-Game Impact)
+
+| Phenomenon | Sovereign `JA` | Structural `EN` | Generic LLM / MT Output | Pipeline Output (`PT-BR`) | Rule Enforced |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Procedural Variable Shielding** | `{weapon}を構えろ！` | *"Ready your `{weapon}`!"* | *"Equipe **seu** `{weapon}`!"* *(breaks if feminine)* | **"Empunhe `{weapon}`!"** | **Hard Gate (Zero-Contraction)** — blocks determiners before `{weapon}`. |
+| **EN Ennoblement / Divergence** | `はい。` *(soldier under ambush)* | *"Why, certainly!"* | *"Certamente, meu senhor!"* | **"Sim!"** | **P0 (`ja_en_divergence_watch`)** — `JA` overrides `EN` inflation. |
+| **Beat Alignment (`—`)** | `裏切り者は宰相――` | *"The traitor is the chancellor—"* | *"O chanceler foi quem nos traiu—"* | **"Quem nos traiu foi o chanceler—"** | **Criterion 1 & 2 (End-Focus)** — secret lands on the exact cut. |
+| **Spoken Brazilian Portuguese** | `その手紙、見たか？—昨日見たぞ。` | *"Did you see that letter? —I saw it yesterday."* | *"Você viu esta carta? —Eu a vi ontem."* | **"Viu essa carta aí? —Vi ontem."** | **Criterion 6 & 9** — null object `[ø]` + binary deixis (`esse` + `aí`). |
+| **CJK Compound Trap** | `気持ちは分かりますが…` | *"I understand how you feel..."* | *(False glossary alert for `気 => Ki`)* | **Zero false positive** *(only pins `気` in `気を集中しろ`)* | **`exclude_compounds`** (`["気持ち", "元気", ...]`). |
+
+---
+
+## Demo in Action (No Installation Needed)
+
+Below is the real 8-stage execution of [`demo/run_demo.py`](demo/run_demo.py) — showing the **Hard Gate deterministically blocking intentional bugs (`exit 1`)** before approving the curated sub-batch (`exit 0`), persisting to SQLite, and running the global canon audit:
+
+<p align="center">
+  <img src="docs/assets/demo-preview-en.png" alt="Real 8-stage end-to-end demo execution in SQLite" width="100%">
+</p>
+
+<details>
+<summary><strong>📄 Click to view full terminal output (<code>python -B demo/run_demo.py</code>)</strong></summary>
+
+```text
+▶ 1. Scene Spotlight Extraction (--strip-draft + address_matrix pruning + _pins + voice_exemplars)
+  • Active cast: ['aldric', 'bram'] (out of 5 in master glossary)
+  • Pruned address_matrix relations: 3
+  • Aldric voice_exemplars (skipping micro-line 'Sim.'): [1, 2]
+  • Line 103: _pins = ['暁の剣 => Espada da Aurora (F,S)', '気 => Ki (M,S)']
+  • Line 104 ('気持ち'): zero false positive on '気 => Ki'!
+  • Line 105: _pins = ['[LEITMOTIV] 必ず迎えに行く => Eu vou te buscar, custe o que custar.']
+
+▶ 2. Pass 1 Scene Brief Validation (validate-brief)
+  ✔ Valid brief ('SCN_01_EMBOSCADA'): 2 interlocution axes, 2 arcs, turning point at line 101, 1 JA×EN divergence tracked.
+
+▶ 3. Hard Gate Blocking Defective Sub-batch
+  [HARD GATE ERRO] ID '103': Control tag mismatch — Expected: ['<color=red>', '</color>'], Got: []
+  [HARD GATE ERRO] ID '103': Forbidden stage direction detected: '*suspiro*'
+  [HARD GATE ERRO] ID '104': Gender/number collision risk before procedural token ('seu {weapon}')
+  ✔ Deterministic block confirmed (exit code != 0).
+
+▶ 4–6. Curated Sub-batch Validation, SQLite Persistence & Block Closure (--require-full-stamp)
+  ✔ Validation passed: 6/6 items, 0 errors, 0 Soft Gate warnings.
+  ✔ Persisted to SQLite (direct=5, pending_ingame=1).
+  ✔ Expansion vs. text_en: median 0.972x, p90 1.048x (n=6).
+
+▶ 7–8. Global Canon Audit (audit-canon) & In-Game LQA Export (export-lqa)
+  ✔ 8 approved lines audited: 0 canon drift, 0 modified SHA-256 source hashes.
+  ✔ 1 visual LQA check exported to 'lqa_pendentes.json' and 'roteiro_lqa.md'.
+✅ End-to-end demo completed successfully!
+```
+
+</details>
+
+### Run Locally in 1 Minute
+
+Requires **Python 3.10+** only — zero `pip install` needed.
+
+```bash
+# 1. Run the 8-stage end-to-end demo on an isolated temporary copy
+python -B demo/run_demo.py
+
+# 2. Run the full 69-test regression suite
+python -B -m unittest discover -s scripts/tests -v
+```
+
+---
+
+## Technical Deep Dive: Problems Solved
 
 Most AI localization pipelines rely on naive prompting or post-editing machine-translated drafts. In narrative-heavy RPGs and visual novels (50,000+ lines), that breaks down fast:
 
@@ -54,45 +148,17 @@ flowchart TD
 
 ---
 
-## Before vs. After Showcase
-
-| Phenomenon | Sovereign `JA` | Structural `EN` | Generic LLM / MT Output | Pipeline Output (`PT-BR`) | Rule Enforced |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **EN Ennoblement / Divergence** | `はい。` *(soldier under ambush)* | *"Why, certainly!"* | *"Certamente, meu senhor!"* | **"Sim!"** | **P0 (`ja_en_divergence_watch`)** — `JA` overrides `EN` inflation. |
-| **Procedural Variable Shielding** | `{weapon}を構えろ！` | *"Ready your `{weapon}`!"* | *"Equipe **seu** `{weapon}`!"* *(breaks if feminine)* | **"Empunhe `{weapon}`!"** | **Hard Gate (Zero-Contraction)** — blocks determiners before `{weapon}`. |
-| **Beat Alignment (`—`)** | `裏切り者は宰相――` | *"The traitor is the chancellor—"* | *"O chanceler foi quem nos traiu—"* | **"Quem nos traiu foi o chanceler—"** | **Criterion 1 & 2 (End-Focus)** — secret lands on the exact cut. |
-| **Spoken Brazilian Portuguese** | `その手紙、見たか？—昨日見たぞ。` | *"Did you see that letter? —I saw it yesterday."* | *"Você viu esta carta? —Eu a vi ontem."* | **"Viu essa carta aí? —Vi ontem."** | **Criterion 6 & 9** — null object `[ø]` + binary deixis (`esse` + `aí`). |
-| **CJK Compound Trap** | `気持ちは分かりますが…` | *"I understand how you feel..."* | *(False glossary alert for `気 => Ki`)* | **Zero false positive** *(only pins `気` in `気を集中しろ`)* | **`exclude_compounds`** (`["気持ち", "元気", ...]`). |
-
----
-
-## 1-Minute Quickstart (Executable Demo)
-
-Requires **Python 3.8+** only — zero `pip install` needed.
-
-### 1. Run the End-to-End Demo Pipeline
-Executes an 8-stage walkthrough on a temporary copy of [`demo/catalogo_demo.sqlite`](demo/catalogo_demo.sqlite) (spotlight extraction with `_pins` & matrix pruning, brief validation, Hard Gate intentionally blocking a defective sub-batch, validated sub-batch persistence, full-stamp closure, `audit-canon`, and `export-lqa`):
-
-```bash
-python -B demo/run_demo.py
-```
-
-### 2. Run the 69-Test Regression Suite
-
-```bash
-python -B -m unittest discover -s scripts/tests -v
-```
-
----
-
 ## Repository Structure
 
 Designed with **True Progressive Disclosure** so AI agents load only the exact documentation required by their role (Orchestrator, Curator, or Red Team Auditor):
 
 ```text
 ├── SKILL.md                          # Core orchestration protocol, P0–C12 index, 2-pass cycle
-├── README.md / README.en.md          # Portfolio documentation (PT-BR / EN)
+├── README.md / README.en.md          # Main documentation (PT-BR / EN)
 ├── LICENSE                           # MIT License
+├── docs/
+│   ├── index.html                    # Interactive GitHub Pages showcase (PT-BR / EN)
+│   └── assets/                       # Banners, Social Preview (1280×640), and demo captures
 ├── references/
 │   ├── criterios_editoriais.md       # Principle P0 + 12 Canonical Linguistic & Dramatic Criteria
 │   ├── tecnico_tokens.md             # Tag parity, {var} morphosyntactic shielding, CPS, glyphs
@@ -116,6 +182,17 @@ Designed with **True Progressive Disclosure** so AI agents load only the exact d
 * **Atomic Writes & Rolling Backups:** Every `write-back` uses atomic temp-file replacement (`os.replace`) and preserves timestamped backups in `.backups/` with canon-change protection (`--accept-canon-change` + mandatory reason).
 * **SQL Injection Hardening & Read-Only Queries:** Strict SQL identifier validation (`^[A-Za-z_][A-Za-z0-9_]*$`) and SQLite read-only mode (`?mode=ro`) during inspection/extraction.
 * **Three-Horizon Narrative Memory:** Combines Macro (`story_state` + per-character `current_narrative_state`), Meso (`scene_brief.json`), and Micro (`rolling_translated_tail` updated in-place on `apply-subbatch` + cross-batch boundary echo check).
+
+---
+
+## Author
+
+**Daniel Leite** — Systems Analysis & Development Student (IFPI) • Brazil.
+Building lightweight automation tools, game localization pipelines (`Python`/`SQLite`), native apps (`Rust`/`Kotlin`), and web software (`TypeScript`).
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Daniel%20Leite-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/danielnunesleitedev/)
+[![GitHub](https://img.shields.io/badge/GitHub-Daniel--Leite--hub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Daniel-Leite-hub)
+[![Interactive Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0ea5e9?style=for-the-badge&logo=githubpages&logoColor=white)](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/)
 
 ---
 

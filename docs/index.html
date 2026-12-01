@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pipeline de Curadoria Editorial — Localização de Jogos (JA + EN → PT-BR)</title>
+  <meta name="description" content="Ferramenta determinística em Python puro e SQLite para automação, engenharia de contexto e QA na localização de jogos com LLMs. 69 testes automatizados e CI." />
+  <meta property="og:title" content="Pipeline de Curadoria Editorial para Localização de Jogos" />
+  <meta property="og:description" content="Automação em Python + SQLite para tradução direta JA + EN → PT-BR com LLMs: proteção de variáveis, memória de voz e QA determinístico (69 testes no CI)." />
+  <meta property="og:image" content="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/assets/social-preview.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --bg: #090F1D;
+      --bg-alt: #0F172A;
+      --card: rgba(15, 23, 42, 0.85);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --soft: #CBD5E1;
+      --cyan: #38BDF8;
+      --indigo: #818CF8;
+      --emerald: #34D399;
+      --red: #F87171;
+      --amber: #FBBF24;
+      --mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      --sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.13), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.14), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: var(--mono); }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 15, 29, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand {
+      font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 10px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; color: var(--soft); }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-btn {
+      background: rgba(30, 41, 59, 0.85); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      cursor: pointer; border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284C7, #4F46E5);
+      color: #fff; box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
+    }
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.8); color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* Hero */
+    .hero { padding: 64px 0 44px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #7DD3FC; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 50px); line-height: 1.1; font-weight: 850;
+      letter-spacing: -0.03em; max-width: 860px; margin-bottom: 18px;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, var(--cyan) 0%, var(--indigo) 55%, var(--emerald) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 18px; color: var(--soft); max-width: 760px; margin-bottom: 28px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    .metric-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px 20px;
+    }
+    .metric-card .val { font-size: 26px; font-weight: 800; color: var(--text); }
+    .metric-card .lbl { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* Sections */
+    section { padding: 48px 0; }
+    .sec-head { margin-bottom: 24px; }
+    .sec-tag {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 6px;
+    }
+    .sec-head h2 {
+      font-size: clamp(24px, 3vw, 32px); font-weight: 800; letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .sec-head p { color: var(--muted); max-width: 720px; font-size: 15.5px; }
+
+    /* Interactive Hard Gate Playground */
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px;
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
+    }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.7); color: var(--soft);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 15px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active-err {
+      background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.6); color: #FCA5A5;
+    }
+    .tab-btn.active-ok {
+      background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.6); color: #6EE7B7;
+    }
+    .tab-btn.active-cyan {
+      background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.6); color: #7DD3FC;
+    }
+    .qa-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; }
+    .qa-box {
+      background: #0D1117; border: 1px solid #30363D; border-radius: 12px; padding: 16px;
+    }
+    .qa-box label {
+      display: block; font-size: 12px; font-weight: 700; color: var(--muted);
+      letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .source-pill {
+      background: rgba(30, 41, 59, 0.75); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px;
+      color: var(--soft);
+    }
+    .source-pill strong { color: var(--cyan); }
+    textarea {
+      width: 100%; min-height: 92px; resize: vertical;
+      background: #161B22; color: #F8FAFC; border: 1px solid #30363D;
+      border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 13.5px;
+      line-height: 1.5; outline: none;
+    }
+    textarea:focus { border-color: var(--cyan); }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      background: rgba(51, 65, 85, 0.55); border: 1px solid var(--border);
+      color: var(--soft); border-radius: 999px; padding: 5px 11px;
+      font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .chip:hover { border-color: var(--cyan); color: #fff; }
+    .result-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #30363D;
+    }
+    .status-badge {
+      padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 800;
+    }
+    .status-fail { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; }
+    .status-pass { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
+    .check-list { display: flex; flex-direction: column; gap: 9px; }
+    .check-item {
+      border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.45;
+      border: 1px solid transparent;
+    }
+    .check-fail { background: rgba(239, 68, 68, 0.09); border-color: rgba(239, 68, 68, 0.35); color: #FECACA; }
+    .check-pass { background: rgba(16, 185, 129, 0.09); border-color: rgba(16, 185, 129, 0.35); color: #A7F3D0; }
+
+    /* Before vs After */
+    .compare-card { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    .c-pane {
+      border-radius: 12px; padding: 18px; border: 1px solid var(--border);
+      background: #0D1117;
+    }
+    .c-pane.bad { border-color: rgba(248, 113, 113, 0.45); background: rgba(239, 68, 68, 0.05); }
+    .c-pane.good { border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.05); }
+    .c-lbl { font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; margin-bottom: 8px; text-transform: uppercase; }
+    .c-quote { font-size: 17px; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
+    .c-why { font-size: 13.5px; color: var(--soft); }
+    .orig-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+    }
+    .orig-item small { display: block; font-size: 11px; color: var(--cyan); font-weight: 700; letter-spacing: 0.05em; }
+    .orig-item div { font-size: 14.5px; color: var(--text); margin-top: 3px; }
+
+    /* Pipeline steps */
+    .pipe-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .pipe-step {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .pipe-step:hover, .pipe-step.active {
+      border-color: var(--cyan); transform: translateY(-2px);
+      background: rgba(30, 41, 59, 0.8);
+    }
+    .pipe-num {
+      font-size: 11.5px; font-weight: 800; color: var(--cyan); margin-bottom: 6px;
+    }
+    .pipe-step h3 { font-size: 15px; margin-bottom: 6px; }
+    .pipe-step p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    /* Technical pillars grid */
+    .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .skill-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .skill-card h3 { font-size: 16.5px; margin-bottom: 10px; color: #E2E8F0; }
+    .skill-card ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .skill-card li { font-size: 14px; color: var(--soft); padding-left: 16px; position: relative; }
+    .skill-card li::before {
+      content: "▸"; position: absolute; left: 0; color: var(--emerald); font-weight: 700;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .tag {
+      font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    /* Author footer */
+    footer {
+      border-top: 1px solid var(--border); margin-top: 40px; padding: 36px 0 48px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    .author-box {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 20px;
+    }
+    .author-info h3 { font-size: 20px; font-weight: 800; }
+    .author-info p { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
+    .author-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    @media (max-width: 860px) {
+      .metrics, .pipe-grid { grid-template-columns: repeat(2, 1fr); }
+      .qa-grid, .compare-card, .orig-strip, .skills-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Curadoria Editorial • JA+EN→PT-BR</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#playground" data-i18n="nav_qa">Testar Validador</a>
+        <a href="#compare" data-i18n="nav_cmp">Antes vs. Depois</a>
+        <a href="#pipeline" data-i18n="nav_pipe">Arquitetura</a>
+        <a href="#skills" data-i18n="nav_skills">Engenharia</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="lang-btn" id="langToggle" type="button">EN</button>
+        <a class="btn btn-outline" style="padding:7px 13px;font-size:13px;" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="eyebrow" data-i18n="eyebrow">PYTHON PURO • SQLITE • ENGENHARIA DE CONTEXTO • QA DETERMINÍSTICO</div>
+      <h1 data-i18n-html="hero_title">
+        Automação e Controle de Qualidade para <span class="gradient-text">Localização de Jogos com IA</span>
+      </h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Traduzir jogos com 50.000+ falas usando LLMs costuma quebrar variáveis de código em runtime, apagar a personalidade dos personagens e desperdiçar tokens. Este projeto em Python + SQLite resolve isso de forma determinística, sem dependências externas e com 69 testes rodando em CI.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#playground" data-i18n="cta_demo">Testar Validador ao Vivo ↓</a>
+        <a class="btn btn-outline" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization" target="_blank" rel="noopener" data-i18n="cta_repo">Ver Código-Fonte no GitHub ↗</a>
+        <a class="btn btn-outline" href="https://www.linkedin.com/in/danielnunesleitedev/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="val">~4.250</div>
+          <div class="lbl" data-i18n="m1">Linhas de Python puro (stdlib)</div>
+        </div>
+        <div class="metric-card">
+          <div class="val" style="color:var(--emerald)">69 / 69</div>
+          <div class="lbl" data-i18n="m2">Testes automatizados no CI</div>
+        </div>
+        <div class="metric-card">
+          <div class="val" style="color:var(--cyan)">0 deps</div>
+          <div class="lbl" data-i18n="m3">Funciona sem pip install</div>
+        </div>
+        <div class="metric-card">
+          <div class="val" style="color:var(--indigo)">~40%</div>
+          <div class="lbl" data-i18n="m4">Economia de tokens de contexto</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Hard Gate Validator -->
+    <section id="playground">
+      <div class="sec-head">
+        <div class="sec-tag" data-i18n="qa_tag">DEMO INTERATIVA (SEM INSTALAR NADA)</div>
+        <h2 data-i18n="qa_title">Experimente o Hard Gate Determinístico</h2>
+        <p data-i18n="qa_desc">
+          Antes de qualquer tradução gerada por IA ser gravada no banco SQLite do jogo, o validador bloqueia automaticamente bugs técnicos e desvios editoriais. Alterne entre os exemplos reais da demo ou edite o texto abaixo para ver as regras agindo em tempo real.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="tab-row">
+          <button type="button" class="tab-btn active-err" id="presetBadBtn" data-i18n="preset_bad">✕ Exemplo Reprovado (Sub-lote com Bugs)</button>
+          <button type="button" class="tab-btn" id="presetGoodBtn" data-i18n="preset_good">✔ Exemplo Aprovado (Sub-lote Curado)</button>
+        </div>
+
+        <div class="qa-grid">
+          <div class="qa-box">
+            <label data-i18n="src_lbl">Original da Cena (SQLite • ID 103 &amp; 104)</label>
+            <div class="source-pill mono">
+              <div><strong>JA:</strong> ブラム、&lt;color=red&gt;暁の剣&lt;/color&gt;を抜け！今は{weapon}を構えてください。</div>
+              <div style="margin-top:4px;color:var(--muted)"><strong>_pins:</strong> 暁の剣 =&gt; Espada da Aurora (F,S) • Tags: &lt;color=red&gt;...&lt;/color&gt; • Token: {weapon}</div>
+            </div>
+            <label for="qaInput" data-i18n="input_lbl">Tradução PT-BR candidata (edite para testar)</label>
+            <textarea id="qaInput"></textarea>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-insert="*suspiro* " data-i18n="chip1">+ Injetar *suspiro*</button>
+              <button type="button" class="chip" data-replace-weapon="seu {weapon}" data-i18n="chip2">+ Quebrar gênero (seu {weapon})</button>
+              <button type="button" class="chip" data-strip-tags="1" data-i18n="chip3">+ Remover &lt;color=red&gt;</button>
+            </div>
+          </div>
+
+          <div class="qa-box">
+            <div class="result-head">
+              <strong class="mono" style="font-size:13px;" data-i18n="val_out">validador_editorial.py — Diagnóstico</strong>
+              <span class="status-badge" id="qaBadge">...</span>
+            </div>
+            <div class="check-list" id="qaChecks"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before vs After -->
+    <section id="compare">
+      <div class="sec-head">
+        <div class="sec-tag" data-i18n="cmp_tag">IMPACTO PRÁTICO NO PRODUTO FINAL</div>
+        <h2 data-i18n="cmp_title">Comparativo Antes vs. Depois</h2>
+        <p data-i18n="cmp_desc">
+          Veja 5 falhas clássicas de tradução com IA em RPGs e como as regras determinísticas do pipeline corrigem cada uma.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="tab-row" id="cmpTabs"></div>
+        <div class="orig-strip">
+          <div class="orig-item">
+            <small data-i18n="lbl_ja">JAPONÊS SOBERANO (JA)</small>
+            <div class="mono" id="cmpJa"></div>
+          </div>
+          <div class="orig-item">
+            <small data-i18n="lbl_en">INGLÊS ESTRUTURAL (EN)</small>
+            <div id="cmpEn"></div>
+          </div>
+        </div>
+        <div class="compare-card">
+          <div class="c-pane bad">
+            <div class="c-lbl" style="color:var(--red)" data-i18n="lbl_bad">✕ SAÍDA GENÉRICA DE IA / MT</div>
+            <div class="c-quote" id="cmpBad"></div>
+            <div class="c-why" id="cmpBadWhy"></div>
+          </div>
+          <div class="c-pane good">
+            <div class="c-lbl" style="color:var(--emerald)" data-i18n="lbl_good">✔ SAÍDA DO PIPELINE (PT-BR)</div>
+            <div class="c-quote" id="cmpGood"></div>
+            <div class="c-why" id="cmpGoodWhy"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="pipeline">
+      <div class="sec-head">
+        <div class="sec-tag" data-i18n="pipe_tag">ARQUITETURA END-TO-END</div>
+        <h2 data-i18n="pipe_title">Como o Pipeline Funciona em 8 Etapas</h2>
+        <p data-i18n="pipe_desc">
+          Cada estágio tem contrato JSON/SQLite estrito, leitura em modo somente-leitura e gravação atômica com backups datados.
+        </p>
+      </div>
+      <div class="pipe-grid" id="pipeGrid"></div>
+    </section>
+
+    <!-- Engineering Foundations -->
+    <section id="skills">
+      <div class="sec-head">
+        <div class="sec-tag" data-i18n="sk_tag">FUNDAMENTOS DE ENGENHARIA</div>
+        <h2 data-i18n="sk_title">Pilares Técnicos do Projeto</h2>
+        <p data-i18n="sk_desc">
+          Construído com foco em confiabilidade, portabilidade sem dependências externas e auditabilidade ponta a ponta para fluxos reais de produção.
+        </p>
+      </div>
+      <div class="skills-grid" id="skillsGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container author-box">
+      <div class="author-info">
+        <h3>Daniel Leite</h3>
+        <p data-i18n="author_bio">Estudante de Análise e Desenvolvimento de Sistemas (IFPI) • Python, SQLite, Rust, Kotlin &amp; TypeScript • Piauí, Brasil</p>
+      </div>
+      <div class="author-links">
+        <a class="btn btn-primary" href="https://www.linkedin.com/in/danielnunesleitedev/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn btn-outline" href="https://github.com/Daniel-Leite-hub" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn btn-outline" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases" target="_blank" rel="noopener">Release v6.0.0 ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      pt: {
+        nav_qa: "Testar Validador", nav_cmp: "Antes vs. Depois", nav_pipe: "Arquitetura", nav_skills: "Engenharia",
+        eyebrow: "PYTHON PURO • SQLITE • ENGENHARIA DE CONTEXTO • QA DETERMINÍSTICO",
+        hero_title: 'Automação e Controle de Qualidade para <span class="gradient-text">Localização de Jogos com IA</span>',
+        hero_sub: "Traduzir jogos com 50.000+ falas usando LLMs costuma quebrar variáveis de código em runtime, apagar a personalidade dos personagens e desperdiçar tokens. Este projeto em Python + SQLite resolve isso de forma determinística, sem dependências externas e com 69 testes rodando em CI.",
+        cta_demo: "Testar Validador ao Vivo ↓", cta_repo: "Ver Código-Fonte no GitHub ↗",
+        m1: "Linhas de Python puro (stdlib)", m2: "Testes automatizados no CI", m3: "Funciona sem pip install", m4: "Economia de tokens de contexto",
+        qa_tag: "DEMO INTERATIVA (SEM INSTALAR NADA)", qa_title: "Experimente o Hard Gate Determinístico",
+        qa_desc: "Antes de qualquer tradução gerada por IA ser gravada no banco SQLite do jogo, o validador bloqueia automaticamente bugs técnicos e desvios editoriais. Alterne entre os exemplos reais da demo ou edite o texto abaixo para ver as regras agindo em tempo real.",
+        preset_bad: "✕ Exemplo Reprovado (Sub-lote com Bugs)", preset_good: "✔ Exemplo Aprovado (Sub-lote Curado)",
+        src_lbl: "Original da Cena (SQLite • ID 103 & 104)", input_lbl: "Tradução PT-BR candidata (edite para testar)",
+        chip1: "+ Injetar *suspiro*", chip2: "+ Quebrar gênero (seu {weapon})", chip3: "+ Remover <color=red>",
+        val_out: "validador_editorial.py — Diagnóstico",
+        cmp_tag: "IMPACTO PRÁTICO NO PRODUTO FINAL", cmp_title: "Comparativo Antes vs. Depois",
+        cmp_desc: "Veja 5 falhas clássicas de tradução com IA em RPGs e como as regras determinísticas do pipeline corrigem cada uma.",
+        lbl_ja: "JAPONÊS SOBERANO (JA)", lbl_en: "INGLÊS ESTRUTURAL (EN)",
+        lbl_bad: "✕ SAÍDA GENÉRICA DE IA / MT", lbl_good: "✔ SAÍDA DO PIPELINE (PT-BR)",
+        pipe_tag: "ARQUITETURA END-TO-END", pipe_title: "Como o Pipeline Funciona em 8 Etapas",
+        pipe_desc: "Cada estágio tem contrato JSON/SQLite estrito, leitura em modo somente-leitura e gravação atômica com backups datados.",
+        sk_tag: "FUNDAMENTOS DE ENGENHARIA", sk_title: "Pilares Técnicos do Projeto",
+        sk_desc: "Construído com foco em confiabilidade, portabilidade sem dependências externas e auditabilidade ponta a ponta para fluxos reais de produção.",
+        author_bio: "Estudante de Análise e Desenvolvimento de Sistemas (IFPI) • Python, SQLite, Rust, Kotlin & TypeScript • Piauí, Brasil",
+        pass_badge: "✔ APROVADO (exit 0)", fail_badge: "✕ REPROVADO (exit 1)",
+        c_tag_ok: "Paridade de tags preservada: <color=red> e </color> intactas.",
+        c_tag_err: "[HARD GATE ERRO] Divergência de tags de controle: esperado ['<color=red>', '</color>']. Quebra renderização in-game.",
+        c_var_ok: "Variável {weapon} blindada contra colisão de gênero/número (sem artigo/possessivo antes do token).",
+        c_var_err: "[HARD GATE ERRO] Risco de colisão de gênero antes de {weapon} (ex.: 'seu/sua/o/a {weapon}'). Se {weapon} for 'Espada', gera bug gramatical.",
+        c_var_missing: "[HARD GATE ERRO] Variável obrigatória {weapon} desapareceu da tradução.",
+        c_stage_ok: "Nenhuma rubrica teatral proibida (*suspiro*, *risos*) detectada.",
+        c_stage_err: "[HARD GATE ERRO] Rubrica teatral proibida detectada (ex.: '*suspiro*'). Use emissão vocal natural ('Haa...', 'Uff...').",
+        c_term_ok: "Termo canônico _pin respeitado ('Espada da Aurora').",
+        c_term_err: "[HARD GATE ERRO] Termo canônico fixado por _pins ausente: esperado 'Espada da Aurora' para '暁の剣'."
+      },
+      en: {
+        nav_qa: "Try Validator", nav_cmp: "Before vs. After", nav_pipe: "Architecture", nav_skills: "Engineering",
+        eyebrow: "PURE PYTHON • SQLITE • CONTEXT ENGINEERING • DETERMINISTIC QA",
+        hero_title: 'Automation & Quality Gates for <span class="gradient-text">AI Game Localization</span>',
+        hero_sub: "Translating 50,000+ game dialogue lines with LLMs often breaks runtime code variables, flattens character voices, and wastes context tokens. This zero-dependency Python + SQLite framework solves those failure modes deterministically — backed by 69 automated CI tests.",
+        cta_demo: "Try Live Validator ↓", cta_repo: "View Source on GitHub ↗",
+        m1: "Lines of pure Python (stdlib)", m2: "Automated tests on CI", m3: "Zero pip dependencies", m4: "Context token reduction",
+        qa_tag: "INTERACTIVE DEMO (NO INSTALL NEEDED)", qa_title: "Try the Deterministic Hard Gate",
+        qa_desc: "Before any AI-generated line reaches the game's SQLite database, the validator deterministically blocks runtime bugs and editorial defects. Switch presets or edit the candidate line live.",
+        preset_bad: "✕ Blocked Sample (Defective Sub-batch)", preset_good: "✔ Passed Sample (Curated Sub-batch)",
+        src_lbl: "Scene Source (SQLite • ID 103 & 104)", input_lbl: "Candidate PT-BR translation (edit to test)",
+        chip1: "+ Inject *suspiro*", chip2: "+ Break gender (seu {weapon})", chip3: "+ Strip <color=red>",
+        val_out: "validador_editorial.py — Diagnostics",
+        cmp_tag: "REAL-WORLD PRODUCT IMPACT", cmp_title: "Before vs. After Showcase",
+        cmp_desc: "Explore 5 classic AI translation failures in narrative RPGs and how this pipeline prevents each one.",
+        lbl_ja: "SOVEREIGN JAPANESE (JA)", lbl_en: "STRUCTURAL ENGLISH (EN)",
+        lbl_bad: "✕ GENERIC LLM / MT OUTPUT", lbl_good: "✔ PIPELINE OUTPUT (PT-BR)",
+        pipe_tag: "END-TO-END ARCHITECTURE", pipe_title: "How the 8-Stage Pipeline Works",
+        pipe_desc: "Each stage enforces strict JSON/SQLite contracts, read-only inspection queries, and atomic writes with timestamped backups.",
+        sk_tag: "ENGINEERING FOUNDATIONS", sk_title: "Core Technical Pillars",
+        sk_desc: "Built with a focus on reliability, zero-dependency portability, and end-to-end auditability for real production workflows.",
+        author_bio: "Systems Analysis & Development Student (IFPI) • Python, SQLite, Rust, Kotlin & TypeScript • Brazil",
+        pass_badge: "✔ PASSED (exit 0)", fail_badge: "✕ BLOCKED (exit 1)",
+        c_tag_ok: "Control tag parity verified: <color=red> and </color> preserved.",
+        c_tag_err: "[HARD GATE ERROR] Control tag mismatch: expected ['<color=red>', '</color>']. Breaks in-game UI rendering.",
+        c_var_ok: "Procedural token {weapon} shielded from grammatical gender collisions.",
+        c_var_err: "[HARD GATE ERROR] Gender/number collision before {weapon} (e.g., 'seu {weapon}'). Breaks when {weapon} is feminine ('Espada').",
+        c_var_missing: "[HARD GATE ERROR] Required runtime variable {weapon} is missing.",
+        c_stage_ok: "No forbidden stage directions (*suspiro*, *risos*) detected.",
+        c_stage_err: "[HARD GATE ERROR] Forbidden stage direction detected (e.g., '*suspiro*'). Use natural vocalizations instead.",
+        c_term_ok: "Canonical _pin glossary term respected ('Espada da Aurora').",
+        c_term_err: "[HARD GATE ERROR] Pinned canonical glossary term missing: expected 'Espada da Aurora' for '暁の剣'."
+      }
+    };
+
+    const COMPARISONS = [
+      {
+        tab: { pt: "Variável {weapon}", en: "{weapon} Token" },
+        ja: "{weapon}を構えろ！",
+        en: "Ready your {weapon}!",
+        bad: "Equipe seu {weapon}!",
+        badWhy: {
+          pt: "Se o jogo injetar um item feminino ('Espada') em tempo de execução, o jogador lê 'Equipe seu Espada!' — erro gramatical visível.",
+          en: "When the engine injects a feminine item ('Espada') at runtime, players read 'Equipe seu Espada!' — a broken agreement bug."
+        },
+        good: "Empunhe {weapon}!",
+        goodWhy: {
+          pt: "Regra Hard Gate (Contração Zero): bloqueia determinantes/possessivos antes de variáveis procedurais, garantindo fluidez para qualquer gênero.",
+          en: "Hard Gate (Zero-Contraction): deterministically blocks determiners/possessives before procedural tokens across all item genders."
+        }
+      },
+      {
+        tab: { pt: "Divergência JA × EN", en: "JA × EN Divergence" },
+        ja: "はい。(soldado sob emboscada)",
+        en: "Why, certainly!",
+        bad: "Certamente, meu senhor!",
+        badWhy: {
+          pt: "Traduzir pelo inglês como pivô importa um enobrecimento artificial que destrói a urgência de combate do original japonês.",
+          en: "Pivoting through English imports artificial pomposity that destroys the combat urgency of the Japanese original."
+        },
+        good: "Sim!",
+        goodWhy: {
+          pt: "Princípio P0 (Soberania do JA): a 1ª passagem registra a divergência em ja_en_divergence_watch e preserva a concisão tática do original.",
+          en: "Principle P0 (Sovereign JA): Pass 1 flags the divergence in ja_en_divergence_watch and preserves crisp military urgency."
+        }
+      },
+      {
+        tab: { pt: "Corte Dramático (—)", en: "Beat Alignment (—)" },
+        ja: "裏切り者は宰相――",
+        en: "The traitor is the chancellor—",
+        bad: "O chanceler foi quem nos traiu—",
+        badWhy: {
+          pt: "Entrega o segredo no início da frase, esvaziando a tensão do instante em que o personagem é interrompido no travessão.",
+          en: "Reveals the culprit at the start of the sentence, ruining the dramatic interruption right on the em-dash."
+        },
+        good: "Quem nos traiu foi o chanceler—",
+        goodWhy: {
+          pt: "Critérios 1 e 2 (End-Focus): posiciona a revelação exatamente no ponto de corte, respeitando o ritmo de dublagem e legenda.",
+          en: "Criteria 1 & 2 (End-Focus): places the reveal right at the cutoff point to sync with voice acting and camera cuts."
+        }
+      },
+      {
+        tab: { pt: "PB Falado Natural", en: "Natural Spoken PT-BR" },
+        ja: "その手紙、見たか？—昨日見たぞ。",
+        en: "Did you see that letter? —I saw it yesterday.",
+        bad: "Você viu esta carta? —Eu a vi ontem.",
+        badWhy: {
+          pt: "Soa robótico e livresco ('esta', 'Eu a vi') — clássico sintoma de tradução literal que quebra a imersão em diálogos casuais.",
+          en: "Sounds robotic and bookish ('esta', 'Eu a vi') — classic translationese that breaks immersion in casual Brazilian Portuguese."
+        },
+        good: "Viu essa carta aí? —Vi ontem.",
+        goodWhy: {
+          pt: "Critérios 6 e 9: aplica sociolinguística real do PB (objeto nulo [ø] e dêixis binária 'esse + aí'), reservando registro culto para nobres.",
+          en: "Criteria 6 & 9: applies real Brazilian Portuguese sociolinguistics (null object & spoken deixis) while keeping formal registers distinct."
+        }
+      },
+      {
+        tab: { pt: "Armadilha CJK (気)", en: "CJK Trap (気)" },
+        ja: "気持ちは分かりますが…",
+        en: "I understand how you feel...",
+        bad: "(Falso alerta exigindo o termo 'Ki' na fala)",
+        badWhy: {
+          pt: "Buscas ingênuas de substring disparam o termo '気 => Ki' dentro de palavras cotidianas como 気持ち (sentimento) ou 元気 (saúde).",
+          en: "Naive substring matching falsely triggers '気 => Ki' inside everyday compounds like 気持ち (feeling) or 元気 (healthy)."
+        },
+        good: "Zero falso positivo (só fixa 'Ki' em 気を集中しろ)",
+        goodWhy: {
+          pt: "Filtro CJK exclude_compounds + normalização Unicode NFKC: limpa ruído do glossário e evita distrações para o modelo.",
+          en: "CJK exclude_compounds filter + Unicode NFKC normalization: eliminates noisy glossary pins before they reach the LLM."
+        }
+      }
+    ];
+
+    const PIPELINE_STEPS = [
+      { n: "01", pt: ["Scene Spotlight", "Extrai apenas o elenco ativo, poda relações irrelevantes da address_matrix, injeta _pins inline e oculta rascunhos (--strip-draft)."], en: ["Scene Spotlight", "Extracts only active characters, prunes irrelevant address_matrix links, injects inline _pins, and strips MT drafts (--strip-draft)."] },
+      { n: "02", pt: ["Memória de Voz", "Seleciona exemplos reais do SQLite filtrados por densidade (ignorando micro-falas como 'Sim.') + âncoras fixas de personalidade."], en: ["Voice Memory", "Pulls density-filtered SQLite exemplars (skipping micro-lines like 'Sim.') alongside fixed canonical voice anchors."] },
+      { n: "03", pt: ["1ª Passagem (Brief)", "Mapeia o arco emocional, turning point e divergências JA×EN em scene_brief.json validado por contrato."], en: ["Pass 1 (Brief)", "Maps emotional arcs, turning points, and JA×EN divergences in a contract-validated scene_brief.json."] },
+      { n: "04", pt: ["2ª Passagem (Sub-lotes)", "Tradução direta em blocos curtos (35–50 falas) com rolling_translated_tail para evitar Context Rot."], en: ["Pass 2 (Sub-batches)", "Direct translation in tight 35–50 line chunks with rolling_translated_tail to prevent Context Rot."] },
+      { n: "05", pt: ["Hard & Soft Gate", "Validação determinística de tags, variáveis {var}, CPS, glifos e lint de oralidade antes de tocar o banco."], en: ["Hard & Soft Gate", "Deterministic validation of XML tags, {var} tokens, CPS reading speed, glyphs, and spoken PT-BR lint."] },
+      { n: "06", pt: ["SQLite Atômico", "Gravação validada no catálogo, migração automática de curation_history e backups datados via os.replace."], en: ["Atomic SQLite", "Validated catalog persistence, auto-migrated curation_history with SHA-256 hashes, and os.replace backups."] },
+      { n: "07", pt: ["Red Team MQM", "Auditoria duplamente cega em cenas-chave (~5%) com outro modelo e Calibração Nula obrigatória."], en: ["Red Team MQM", "Doubly-blind cross-model MQM audit on key scenes (~5%) with mandatory Null Calibration."] },
+      { n: "08", pt: ["Audit Canon & LQA", "Detecção retroativa de deriva terminológica/hash e exportação automática de roteiro para LQA in-game."], en: ["Canon Audit & LQA", "Retroactive terminology/hash drift audit and automated export of visual checklists for in-game LQA."] }
+    ];
+
+    const SKILLS = [
+      {
+        pt: {
+          title: "Backend, Dados & Segurança (Python + SQLite)",
+          items: [
+            "~4.250 linhas em Python puro (stdlib) sem dependências externas — deploy trivial em qualquer ambiente.",
+            "Escrita atômica com os.replace, backups datados automáticos e trilha de auditoria SHA-256 (NFC).",
+            "Hardening contra SQL injection via regex estrita de identificadores e modo somente-leitura (?mode=ro)."
+          ],
+          tags: ["Python 3.10+", "SQLite", "CLI Design", "Atomic I/O", "SHA-256"]
+        },
+        en: {
+          title: "Backend, Data & Safety (Python + SQLite)",
+          items: [
+            "~4,250 LOC in pure stdlib Python with zero third-party dependencies for frictionless portability.",
+            "Atomic writes via os.replace, rolling timestamped backups, and SHA-256 (NFC) source drift tracking.",
+            "SQL identifier regex hardening and read-only SQLite URI mode (?mode=ro) during extraction/audits."
+          ],
+          tags: ["Python 3.10+", "SQLite", "CLI Design", "Atomic I/O", "SHA-256"]
+        }
+      },
+      {
+        pt: {
+          title: "Qualidade de Software, Testes & CI/CD",
+          items: [
+            "69 testes automatizados (unitários + integração CLI de ponta a ponta) com unittest.",
+            "Pipeline GitHub Actions validando automaticamente Python 3.10, 3.12 e 3.13 a cada push.",
+            "Demo executável em 1 comando cobrindo 8 etapas reais em cópia temporária isolada."
+          ],
+          tags: ["69 Testes", "GitHub Actions CI", "Regressão", "E2E Demo"]
+        },
+        en: {
+          title: "Software Quality, Testing & CI/CD",
+          items: [
+            "69 automated unit and end-to-end CLI regression tests built with Python unittest.",
+            "GitHub Actions CI matrix verifying Python 3.10, 3.12, and 3.13 on every push and PR.",
+            "1-command executable demo running all 8 stages against an isolated temporary SQLite copy."
+          ],
+          tags: ["69 Tests", "GitHub Actions CI", "Regression", "E2E Demo"]
+        }
+      },
+      {
+        pt: {
+          title: "Engenharia de Contexto & IA Aplicada",
+          items: [
+            "Redução de ~40% de tokens via poda dinâmica de contexto (Scene Spotlight + --strip-draft).",
+            "Guardrails determinísticos (Hard Gate) que impedem alucinações de IA de quebrar o código do jogo.",
+            "Auditoria cruzada (Red Team MQM) para eliminar viés de autopreferência em avaliação de LLMs."
+          ],
+          tags: ["Context Engineering", "LLM Guardrails", "MQM / ISO 17100", "Agentic Flows"]
+        },
+        en: {
+          title: "Context Engineering & Applied AI",
+          items: [
+            "~40% context token reduction through dynamic Scene Spotlight pruning and draft stripping.",
+            "Deterministic Hard Gate guardrails preventing LLM hallucinations from breaking game runtime code.",
+            "Cross-model Red Team MQM protocol eliminating self-preference bias in AI quality assurance."
+          ],
+          tags: ["Context Engineering", "LLM Guardrails", "MQM / ISO 17100", "Agentic Flows"]
+        }
+      },
+      {
+        pt: {
+          title: "Arquitetura Documental & Produto",
+          items: [
+            "Progressive Disclosure: documentação separada por papel (Orquestrador, Curador, Auditor).",
+            "Contratos JSON explícitos com schemas versionados e artefatos de exemplo validados.",
+            "Documentação bilíngue (PT-BR e EN) pensada tanto para avaliação técnica quanto de negócio."
+          ],
+          tags: ["JSON Contracts", "Clean Docs", "PT-BR / EN", "MIT License"]
+        },
+        en: {
+          title: "Documentation Architecture & Product Craft",
+          items: [
+            "True Progressive Disclosure separating specs by agent role (Orchestrator, Curator, Auditor).",
+            "Explicit versioned JSON/SQLite contracts with validated reference artifacts.",
+            "Bilingual documentation (PT-BR & EN) designed for both technical depth and executive clarity."
+          ],
+          tags: ["JSON Contracts", "Clean Docs", "PT-BR / EN", "MIT License"]
+        }
+      }
+    ];
+
+    const PRESET_BAD = "*suspiro* Bram, saque a Espada da Aurora e prepare seu {weapon} agora!";
+    const PRESET_GOOD = "Bram, saque a <color=red>Espada da Aurora</color> e empunhe {weapon} agora!";
+
+    let lang = "pt";
+    let activeCmp = 0;
+
+    const qaInput = document.getElementById("qaInput");
+    const qaBadge = document.getElementById("qaBadge");
+    const qaChecks = document.getElementById("qaChecks");
+    const presetBadBtn = document.getElementById("presetBadBtn");
+    const presetGoodBtn = document.getElementById("presetGoodBtn");
+
+    function runHardGate() {
+      const t = I18N[lang];
+      const text = qaInput.value;
+      const checks = [];
+
+      const hasOpen = text.includes("<color=red>");
+      const hasClose = text.includes("</color>");
+      checks.push({ ok: hasOpen && hasClose, msg: (hasOpen && hasClose) ? t.c_tag_ok : t.c_tag_err });
+
+      const hasVar = text.includes("{weapon}");
+      const badDet = /\b(o|a|os|as|um|uma|uns|umas|seu|sua|seus|suas|meu|minha|meus|minhas|teu|tua|nosso|nossa|do|da|dos|das|no|na|nos|nas|ao|à|pelo|pela|este|esta|esse|essa|aquele|aquela)\s+\{weapon\}/i.test(text);
+      if (!hasVar) {
+        checks.push({ ok: false, msg: t.c_var_missing });
+      } else {
+        checks.push({ ok: !badDet, msg: badDet ? t.c_var_err : t.c_var_ok });
+      }
+
+      const hasStage = /\*[A-Za-zÀ-ÿ\s]{2,20}\*/.test(text);
+      checks.push({ ok: !hasStage, msg: hasStage ? t.c_stage_err : t.c_stage_ok });
+
+      const hasTerm = text.includes("Espada da Aurora");
+      checks.push({ ok: hasTerm, msg: hasTerm ? t.c_term_ok : t.c_term_err });
+
+      const allOk = checks.every(c => c.ok);
+      qaBadge.className = "status-badge " + (allOk ? "status-pass" : "status-fail");
+      qaBadge.textContent = allOk ? t.pass_badge : t.fail_badge;
+
+      qaChecks.innerHTML = checks.map(c =>
+        `<div class="check-item mono ${c.ok ? "check-pass" : "check-fail"}">${c.ok ? "✔ " : "✕ "}${escapeHtml(c.msg)}</div>`
+      ).join("");
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderComparison() {
+      const tabsEl = document.getElementById("cmpTabs");
+      tabsEl.innerHTML = COMPARISONS.map((c, idx) =>
+        `<button type="button" class="tab-btn ${idx === activeCmp ? "active-cyan" : ""}" data-cmp="${idx}">${c.tab[lang]}</button>`
+      ).join("");
+      tabsEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCmp = Number(btn.dataset.cmp);
+          renderComparison();
+        });
+      });
+
+      const cur = COMPARISONS[activeCmp];
+      document.getElementById("cmpJa").textContent = cur.ja;
+      document.getElementById("cmpEn").textContent = cur.en;
+      document.getElementById("cmpBad").textContent = cur.bad;
+      document.getElementById("cmpBadWhy").textContent = cur.badWhy[lang];
+      document.getElementById("cmpGood").textContent = cur.good;
+      document.getElementById("cmpGoodWhy").textContent = cur.goodWhy[lang];
+    }
+
+    function renderPipeline() {
+      document.getElementById("pipeGrid").innerHTML = PIPELINE_STEPS.map(s => `
+        <div class="pipe-step">
+          <div class="pipe-num mono">STAGE ${s.n}</div>
+          <h3>${s[lang][0]}</h3>
+          <p>${s[lang][1]}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderSkills() {
+      document.getElementById("skillsGrid").innerHTML = SKILLS.map(sk => {
+        const d = sk[lang];
+        return `
+          <div class="skill-card">
+            <h3>${d.title}</h3>
+            <ul>${d.items.map(i => `<li>${i}</li>`).join("")}</ul>
+            <div class="tags">${d.tags.map(tg => `<span class="tag mono">${tg}</span>`).join("")}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyLang() {
+      const t = I18N[lang];
+      document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+      document.getElementById("langToggle").textContent = lang === "pt" ? "EN" : "PT-BR";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.dataset.i18n;
+        if (t[k]) el.textContent = t[k];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        const k = el.dataset.i18nHtml;
+        if (t[k]) el.innerHTML = t[k];
+      });
+      renderComparison();
+      renderPipeline();
+      renderSkills();
+      runHardGate();
+    }
+
+    presetBadBtn.addEventListener("click", () => {
+      qaInput.value = PRESET_BAD;
+      presetBadBtn.className = "tab-btn active-err";
+      presetGoodBtn.className = "tab-btn";
+      runHardGate();
+    });
+    presetGoodBtn.addEventListener("click", () => {
+      qaInput.value = PRESET_GOOD;
+      presetGoodBtn.className = "tab-btn active-ok";
+      presetBadBtn.className = "tab-btn";
+      runHardGate();
+    });
+    qaInput.addEventListener("input", runHardGate);
+
+    document.querySelectorAll(".chip").forEach(ch => {
+      ch.addEventListener("click", () => {
+        if (ch.dataset.insert && !qaInput.value.includes("*suspiro*")) {
+          qaInput.value = ch.dataset.insert + qaInput.value;
+        }
+        if (ch.dataset.replaceWeapon) {
+          qaInput.value = qaInput.value.replace(/(?:seu\s+)?\{weapon\}/i, ch.dataset.replaceWeapon);
+        }
+        if (ch.dataset.stripTags) {
+          qaInput.value = qaInput.value.replace(/<\/?color(?:=[^>]+)?>/g, "");
+        }
+        runHardGate();
+      });
+    });
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      lang = lang === "pt" ? "en" : "pt";
+      applyLang();
+    });
+
+    qaInput.value = PRESET_BAD;
+    applyLang();
+  </script>
+</body>
+</html>
