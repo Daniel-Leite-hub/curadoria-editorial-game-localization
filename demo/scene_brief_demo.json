@@ -1,0 +1,52 @@
+{
+  "scene_id": "SCN_01_EMBOSCADA",
+  "physical_setting_and_action": "Acampamento em ruínas ao amanhecer sob emboscada; mensageiro ferido tenta revelar o mandante antes de ser atingido.",
+  "turning_point": {
+    "line_id": 101,
+    "description": "O mensageiro é cortado por uma flecha no instante exato em que pronuncia 'chanceler'."
+  },
+  "interlocution_map": [
+    {
+      "speaker": "Mensageiro",
+      "direct_addressee": "Aldric",
+      "overhearers": [
+        "Bram",
+        "Kael",
+        "Guarda"
+      ],
+      "gender_and_number": "Mensageiro (M,S) -> Aldric (M,S)"
+    },
+    {
+      "speaker": "Guarda",
+      "direct_addressee": "Kael",
+      "overhearers": [
+        "Aldric",
+        "Bram"
+      ],
+      "gender_and_number": "Guarda (gênero não marcado,S) -> Kael (variável,S)"
+    }
+  ],
+  "character_arcs": {
+    "aldric": {
+      "entry_state": "Cortês e controlado",
+      "exit_state": "Em alerta de combate protegendo os aliados"
+    },
+    "bram": {
+      "entry_state": "Pragmático e atento",
+      "exit_state": "Firme na defesa imediata"
+    }
+  },
+  "register_and_intensity_profile": {
+    "dominant_register": "Militar cortês em Aldric e Bram; fala urgente e direta no mensageiro e guarda",
+    "emotional_temperature": "Tensão aguda de emboscada",
+    "anti_ennoblement_guardrails": "Não enobrecer 'はい。' (102) seguindo o EN; manter construção invariável para Kael e blindar {weapon} na linha 104."
+  },
+  "ja_en_divergence_watch": [
+    {
+      "line_id": 102,
+      "ja_nuance": "「はい。」— resposta seca de soldado em combate.",
+      "en_divergence": "EN enobreceu como 'Why, certainly!'.",
+      "pt_strategy": "Traduzir diretamente do JA como 'Sim!'."
+    }
+  ]
+}

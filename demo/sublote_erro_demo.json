@@ -1,0 +1,15 @@
+{
+  "scene_id": "SCN_01_EMBOSCADA",
+  "decisions": [
+    {
+      "id": 103,
+      "action": "translated",
+      "approved_text": "*suspiro* Bram, saque a Espada da Aurora e foque o Ki!"
+    },
+    {
+      "id": 104,
+      "action": "translated",
+      "approved_text": "Eu entendo como se sente, mas prepare seu {weapon} agora."
+    }
+  ]
+}

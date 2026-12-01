@@ -1,0 +1,41 @@
+{
+  "scene_id": "SCN_01_EMBOSCADA",
+  "decisions": [
+    {
+      "id": 101,
+      "action": "translated",
+      "approved_text": "Eu vi as cartas ontem! Quem nos traiu foi o chanceler—",
+      "note": "Beat alignment: revelação no ponto exato do corte."
+    },
+    {
+      "id": 102,
+      "action": "translated",
+      "approved_text": "Sim!",
+      "note": "Fiel ao JA (descartado o enobrecimento do EN 'Why, certainly!')."
+    },
+    {
+      "id": 103,
+      "action": "translated",
+      "approved_text": "Bram, saque a <color=red>Espada da Aurora</color>! Concentre o Ki!",
+      "note": "Paridade de tag + _pins canônicos."
+    },
+    {
+      "id": 104,
+      "action": "translated",
+      "approved_text": "Eu entendo como se sente, mas empunhe {weapon} agora, por favor.",
+      "note": "Variável {weapon} blindada sem artigo/possessivo + 気持ち não disparou falso positivo de Ki."
+    },
+    {
+      "id": 105,
+      "action": "translated",
+      "approved_text": "Por favor, não cometa nenhuma imprudência. Eu vou te buscar, custe o que custar.",
+      "note": "Âncora de voz + leitmotiv exato."
+    },
+    {
+      "id": 106,
+      "action": "pending_ingame",
+      "approved_text": "Que bom que você veio.",
+      "note": "Confirmar na cutscene se o guarda tem marcação visual de gênero."
+    }
+  ]
+}

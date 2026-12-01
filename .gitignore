@@ -1,0 +1,20 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Runtime backups & temporary editorial artifacts
+.backups/
+*.bak
+*.tmp
+dossie_cena_ativa.json
+auditoria_*.json
+lqa_pendentes.json
+roteiro_lqa.md
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,21 @@
+{
+  "scene_id": "SCN_CAP01_01_DESPERTAR",
+  "decisions": [
+    {
+      "id": 101,
+      "action": "rewritten",
+      "approved_text": "Eu vi as cartas ontem! Quem nos traiu foi o chanceler—",
+      "note": "Beat alignment: a revelação fica no ponto exato da interrupção."
+    },
+    {
+      "id": 102,
+      "action": "validated"
+    },
+    {
+      "id": 103,
+      "action": "pending_ingame",
+      "approved_text": "Que bom que você veio.",
+      "note": "Confirmar na cutscene o gênero do guarda (nenhum dos idiomas da díade o explicita)."
+    }
+  ]
+}

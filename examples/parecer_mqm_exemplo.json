@@ -1,0 +1,19 @@
+{
+  "scene_id": "SCN_CAP01_01_DESPERTAR",
+  "curator_model": "curator-model-a",
+  "auditor_model": "auditor-model-b",
+  "evaluated_lines_count": 180,
+  "evaluated_word_count": 1850,
+  "praised_lines": [101, 103],
+  "issues": [
+    {
+      "id": 102,
+      "mqm_category": "Fluency/Register-Ennoblement",
+      "criterion": 0,
+      "severity": "minor",
+      "span": "Certamente.",
+      "diagnosis": "Resposta de soldado raso para 'はい。' em meio a emboscada soaria mais direta com 'Sim!' ou 'Entendido!'.",
+      "proposed_text": "Sim!"
+    }
+  ]
+}

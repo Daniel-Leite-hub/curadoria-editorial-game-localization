@@ -1,0 +1,159 @@
+{
+  "metadata": {
+    "schema_version": "6.0.0",
+    "updated_at": "2026-12-01T01:06:48.865152+00:00",
+    "dyad_languages": {
+      "primary_sovereign": "ja",
+      "secondary_structural": "en"
+    },
+    "triad_languages": {
+      "primary_sovereign": "ja",
+      "secondary_structural": "en",
+      "tertiary_tiebreaker": null,
+      "tertiary_is_pivot_from_secondary": false
+    },
+    "canon_change_log": [],
+    "handoff_history": []
+  },
+  "global_core": {
+    "project_name": "Demo Crônicas da Aurora",
+    "curator_target_model": "high-reasoning-llm",
+    "protagonists": {},
+    "macro_policies": [
+      "Tradução Autoral Direta da Díade (JA Soberano + EN Estrutural -> PT-BR): traduzir diretamente da fonte japonesa com apoio estrutural do inglês, sem comparar com rascunho prévio em PT-BR.",
+      "Equivalência de registro e intensidade (P0): preservar a temperatura, concisão e subtexto do JA; não enobrecer léxico nem herdar adições/apagamentos do EN.",
+      "Sociolinguística do PB: dêixis binária (esse/aquele), objeto nulo ('Vi ontem'), próclise inicial ('Me diz') e 'a gente' na fala coloquial; ternária e clíticos cultos apenas no registro formal/solene.",
+      "Zero rubricas teatrais (*suspiro*); emissão vocal conforme policies.vocalizations.",
+      "Hierarquia de blindagem de tokens procedurais (engine > reestruturação natural > anunciativa)."
+    ],
+    "policies": {
+      "honorifics": "adaptar",
+      "vocalizations": "hibrida",
+      "profanity_ceiling": "igual_ao_original",
+      "rating_target": "ClassInd 14",
+      "neutral_language": "bloqueada",
+      "disallow_chars": "",
+      "ascii_punctuation": false,
+      "token_policies": {}
+    }
+  },
+  "story_state": {
+    "chapter_synopsis": "Cap. 1: Emboscada ao amanhecer expõe possível conspiração do chanceler.",
+    "active_plot_threads": [
+      "Identidade do arqueiro mascarado",
+      "Carta selada do chanceler"
+    ]
+  },
+  "terms": {
+    "sword_of_dawn": {
+      "source_ja": "暁の剣",
+      "source_en": "Sword of Dawn",
+      "canonical_pt": "Espada da Aurora",
+      "gender": "F",
+      "number": "S",
+      "exclude_compounds": [],
+      "search_tokens": [
+        "Espada da Aurora"
+      ]
+    },
+    "ki": {
+      "source_ja": "気",
+      "source_en": "Ki",
+      "canonical_pt": "Ki",
+      "gender": "M",
+      "number": "S",
+      "exclude_compounds": [
+        "気持ち",
+        "元気",
+        "天気",
+        "本気"
+      ],
+      "search_tokens": [
+        "Ki"
+      ]
+    }
+  },
+  "characters": {
+    "aldric": {
+      "canonical_name": "Aldric",
+      "name_ja": "アルドリック",
+      "gender": "M",
+      "core_personality": "Príncipe herdeiro cortês e severo consigo mesmo; assume postura firme sob ataque.",
+      "current_narrative_state": "Em alerta após o ataque ao mensageiro.",
+      "first_person_ja": "私 (watashi) -> 俺 (ore) sob tensão extrema",
+      "sentence_endings_ja": "Polido (~desu/~masu) com aliados; imperativo direto em combate",
+      "yakuwarigo_compensation": "Sintaxe completa e cortês fora de combate; comandos curtos e diretos em batalha.",
+      "canonical_voice_anchors": [
+        {
+          "ja": "どうか、無茶はしないでください。",
+          "pt_br": "Por favor, não cometa nenhuma imprudência."
+        },
+        {
+          "ja": "邪魔だ。そこをどけ。",
+          "pt_br": "Você está no meu caminho. Saia da frente."
+        }
+      ],
+      "pronoun_policy": "masculino_padrao",
+      "voice": "Cortês e contido; direto em comando.",
+      "laugh_signature": "Hehe (raro, contido)",
+      "address_matrix": {
+        "bram": "você (confiança total)",
+        "kael": "o senhor / a senhora (instrutor)",
+        "cyrus": "você (tensão)",
+        "lucian": "você",
+        "helena": "você"
+      }
+    },
+    "bram": {
+      "canonical_name": "Bram",
+      "name_ja": "ブラム",
+      "gender": "M",
+      "core_personality": "Escudeiro leal, pragmático e econômico nas palavras.",
+      "current_narrative_state": "Protegendo o flanco de Aldric.",
+      "first_person_ja": "俺 (ore) / 私 (watashi) diante do príncipe",
+      "yakuwarigo_compensation": "Respostas curtas, respeitosas e sem floreios.",
+      "pronoun_policy": "masculino_padrao",
+      "voice": "Grave, sereno e objetivo.",
+      "address_matrix": {
+        "aldric": "Vossa Alteza"
+      }
+    },
+    "cyrus": {
+      "canonical_name": "Cyrus",
+      "name_ja": "サイラス",
+      "gender": "M"
+    },
+    "lucian": {
+      "canonical_name": "Lucian",
+      "name_ja": "ルシアン",
+      "gender": "M"
+    },
+    "helena": {
+      "canonical_name": "Helena",
+      "name_ja": "ヘレナ",
+      "gender": "F"
+    }
+  },
+  "leitmotivs": {
+    "promessa_infancia": {
+      "phrase_ja": "必ず迎えに行く",
+      "search_roots": [
+        "必ず迎えに行"
+      ],
+      "canonical_pt": "Eu vou te buscar, custe o que custar.",
+      "first_occurrence": "SCN_00_PROLOGO",
+      "occurrences": [
+        "SCN_00_PROLOGO"
+      ]
+    }
+  },
+  "last_scene_handoff": {
+    "last_scene_id": "SCN_00_PROLOGO",
+    "last_line_id": 3,
+    "location_and_situation": "Fronteira norte, minutos antes da emboscada.",
+    "emotional_state": "Vigilância tensa.",
+    "active_hooks": [
+      "Carta selada do chanceler"
+    ]
+  }
+}

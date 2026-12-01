@@ -1,0 +1,45 @@
+{
+  "scene_id": "SCN_CAP01_01_DESPERTAR",
+  "physical_setting_and_action": "Acampamento em ruínas ao amanhecer, após emboscada noturna; mensageiro ferido tenta revelar o mandante.",
+  "turning_point": {
+    "line_id": 101,
+    "description": "O mensageiro é interrompido por uma flecha no instante em que pronuncia 'chanceler'."
+  },
+  "interlocution_map": [
+    {
+      "speaker": "Mensageiro",
+      "direct_addressee": "Aldric",
+      "overhearers": ["Kael", "Guarda"],
+      "gender_and_number": "Mensageiro (M,S) -> Aldric (M,S); Kael (variável,S)"
+    },
+    {
+      "speaker": "Guarda",
+      "direct_addressee": "Kael",
+      "overhearers": ["Aldric"],
+      "gender_and_number": "Guarda (gênero não marcado na díade,S) -> Kael (variável,S)"
+    }
+  ],
+  "character_arcs": {
+    "aldric": {
+      "entry_state": "Controlado e cerimonioso",
+      "exit_state": "Em alerta máximo diante da suspeita de traição interna"
+    }
+  },
+  "register_and_intensity_profile": {
+    "dominant_register": "Militar cortês em Aldric; fala urgente e entrecortada no mensageiro e no guarda",
+    "emotional_temperature": "Tensão crescente até o corte abrupto da linha 101",
+    "anti_ennoblement_guardrails": "Não rebuscar a fala urgente do mensageiro nem usar participial flexionado para Kael ou o guarda sem gênero confirmado (P0 + Critério 10)."
+  },
+  "ja_en_divergence_watch": [
+    {
+      "line_id": 102,
+      "ja_nuance": "「はい。」— confirmação seca e imediata de soldado em combate.",
+      "en_divergence": "EN enobreceu como 'Why, certainly!'.",
+      "pt_strategy": "Traduzir diretamente do JA como 'Sim!'."
+    }
+  ],
+  "special_elements": [
+    "Beat alignment de interrupção na linha 101",
+    "Ambiguidade visual de gênero na linha 103 (marcar pending_ingame)"
+  ]
+}

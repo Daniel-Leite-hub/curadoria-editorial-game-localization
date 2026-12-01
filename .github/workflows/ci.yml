@@ -1,0 +1,29 @@
+name: CI — Regression Tests & End-to-End Demo
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [ "3.8", "3.10", "3.12" ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run 69-test regression suite (zero external dependencies)
+        run: python -B -m unittest discover -s scripts/tests -v
+
+      - name: Run end-to-end demo pipeline
+        run: python -B demo/run_demo.py

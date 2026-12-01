@@ -1,0 +1,37 @@
+# Protocolo de Auditoria Adversarial "Red Team" (Diversidade de Modelo, Dupla Cegueira e MQM)
+
+> Referência da skill `curadoria-editorial-game-localization` (`v6.0.0`). Leitura exclusiva do **Auditor Red Team** (junto com [`criterios_editoriais.md`](criterios_editoriais.md)) e do Orquestrador ao despachá-lo.
+
+Para blocos de ápice narrativo (~5% do corpus: *Prólogo*, *Plot Twist / Traição*, *Clímax de Ato*, *Mortes-Chave* e *Epílogo*), aplica-se **Auditoria Cega com Anotação MQM** (princípio dos quatro olhos ISO 17100 e métrica GEMBA-MQM).
+
+## 1. Gatilhos e Diversidade de Modelo
+- **Obrigatório** em cenas capitais (`climax`, `plot_twist`, `morte_chave`, `prologo`, `epilogo`), salvo dispensa do usuário, e **sob demanda** quando `validador_editorial.py` acusar anomalia de expansão ou *Context Rot* (compressão anômala na 2ª metade).
+- **Diversidade de Modelo:** LLMs favorecem as próprias gerações. Na Fase Macro, o Orquestrador confirma qual modelo distinto está autorizado para o Red Team em relação ao modelo curador (`curator_target_model`). Se usar modelo único/`inherit`, `mqm-report` emite alerta de autopreferência e o Orquestrador audita pessoalmente os trechos críticos.
+
+## 2. Dupla Cegueira e Calibração Nula (*Anti-Hyper-Criticism*)
+- **Insumos Entregues ao Red Team:** (1) Díade `JA` (Soberano) + `EN` (Estrutural) e texto PT-BR gravado no banco; (2) `recency_anchor` e `scene_spotlight` do `dossie_cena_ativa.json` (`--max-line-chars`, `--max-cps`); (3) `references/red_team.md` e `references/criterios_editoriais.md`.
+- **Blindagem Dupla:** O Red Team **não recebe `editorial_notes`** e diagnostica a Díade `JA + EN` **antes** de ver o `scene_brief.json` do curador (se receber o brief ao final, é para auditar se o curador errou destinatário, *turning point* ou divergência `JA × EN`).
+- **Calibração Nula Obrigatória:** **Não invente defeitos para justificar o papel de auditor.** Se a cena estiver fiel ao `JA`, natural em PT-BR e sem desvios objetivos de P0 ou C1–C12, retorne `"issues": []` (com `praised_lines`). Proibido sugerir trocas subjetivas de sinônimos que esfriem a oralidade ou causem enobrecimento.
+- **Blindagem Canônica:** O Red Team não altera `mandatory_terms`/`_pins`, `mandatory_leitmotivs` ou `address_matrix`, e não grava diretamente no banco.
+
+## 3. Tipologia Canônica MQM (`minor` = 1, `major` = 5, `critical` = 25)
+
+| Categoria MQM (`mqm_category`) | Critério(s) | O que captura |
+| :--- | :---: | :--- |
+| `Fluency/Register-Ennoblement` | **P0**, 5, 7 | Enobrecimento lexical (*overthinking*), sintaxe artificial, mesóclise/clítico literário na fala |
+| `Accuracy/Spoiler-Ambiguity` | **P0**, 11 | Clarificação indevida ou spoiler de sujeito/gênero/identidade oculto no `JA` (inclusive via `EN`) |
+| `Accuracy/Mistranslation` | **P0**, 9, 11 | Contaminação por *punch-up*/invenção do `EN`, inversão lógica/modal, erro de referente |
+| `Accuracy/Omission` / `Accuracy/Addition` | **P0**, 1 | Perda de partícula modal japonesa relevante ou adição sem base no `JA` |
+| `Style/Subtext-Beat` | 1, 2, 3 | Perda de subtexto, revelação fora do corte (`—`), opção desconectada da reação do ramo |
+| `Style/Character-Voice` | 4, 5, 6 | Desvio de `canonical_voice_anchors`, apagamento de *yakuwarigo*, choque oral+clítico literário |
+| `Fluency/Grammar` | 6, 10 | Regência/crase incorreta no registro culto, falha de concordância de gênero/número |
+| `Fluency/Deixis` / `Fluency/Calque` | 7, 9 | Hipercorreção `esse→este` na fala, `kore` anafórico por `isto`, decalques do `EN`, gerundismo |
+| `Fluency/Euphony-Echo` | 7 | Ecos próximos, cacófatos residuais e ritmo oral truncado |
+| `Terminology/Inconsistency` | 8, 11, 12 | Termo canônico (`_pins`), *leitmotiv* ou verbo mecânico divergente do glossário |
+| `Locale-Convention` | 6, 8 | Violação de `policies.honorifics`, meme fora de tom ou calão acima de `profanity_ceiling` |
+| `Design/Length-CPS` / `Markup/Tags` | 2, Técnico | Estouro de CPS (`17` cutscene / `14` combate / `13` infantil), glifo inválido ou tag |
+
+## 4. Validação no Hard Gate e Aplicação
+1. O Red Team gera `parecer_mqm.json` (`proposed_text` obrigatório em `major` e `critical`).
+2. O Orquestrador valida no Hard Gate: `gerenciador_spotlight.py mqm-report --report parecer_mqm.json --db catalogo.sqlite --dossier dossie_cena_ativa.json --export-subbatch propostas_rt.json`.
+3. O Orquestrador filtra sugestões subjetivas/enobrecedoras de `propostas_rt.json`, aplica as válidas com `apply-subbatch --dossier ...` e fecha com `validador_editorial.py --lint --require-full-stamp`.

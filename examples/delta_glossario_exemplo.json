@@ -1,0 +1,79 @@
+{
+  "dyad_languages": {
+    "primary_sovereign": "ja",
+    "secondary_structural": "en"
+  },
+  "global_core": {
+    "policies": {
+      "honorifics": "adaptar",
+      "vocalizations": "hibrida",
+      "profanity_ceiling": "igual_ao_original",
+      "rating_target": "ClassInd 14",
+      "neutral_language": "bloqueada",
+      "ascii_punctuation": false,
+      "disallow_chars": "",
+      "token_policies": {
+        "recipient": "nome_proprio_sem_artigo"
+      }
+    }
+  },
+  "story_state": {
+    "chapter_synopsis": "Cap. 1: Emboscada ao amanhecer expõe possível conspiração do chanceler.",
+    "active_plot_threads": ["Identidade do arqueiro mascarado", "Carta selada do chanceler"]
+  },
+  "terms": {
+    "sword_of_dawn": {
+      "source_ja": "暁の剣",
+      "source_en": "Sword of Dawn",
+      "canonical_pt": "Espada da Aurora",
+      "gender": "F",
+      "number": "S",
+      "note": "Arma lendária da casa real.",
+      "exclude_compounds": [],
+      "search_tokens": ["Espada da Aurora"]
+    }
+  },
+  "characters": {
+    "aldric": {
+      "canonical_name": "Aldric",
+      "name_ja": "アルドリック",
+      "gender": "M",
+      "aliases": ["Sua Alteza"],
+      "core_personality": "Príncipe herdeiro cortês e severo consigo mesmo na Parte 1; atormentado e ríspido na Parte 2.",
+      "current_narrative_state": "Alerta após o ataque ao mensageiro; oculta ferida no ombro.",
+      "first_person_ja": "私 (watashi) na Parte 1 -> 俺 (ore) na Parte 2",
+      "sentence_endings_ja": "Polido (~desu/~masu) na Parte 1; seco/imperativo na Parte 2",
+      "yakuwarigo_compensation": "Parte 1: sintaxe completa e cortês; Parte 2: frases curtas, verbos diretos e zero deferência.",
+      "canonical_voice_anchors": [
+        {"ja": "どうか、無茶はしないでください。", "pt_br": "Por favor, não cometa nenhuma imprudência."},
+        {"ja": "邪魔だ。そこをどけ。", "pt_br": "Você está no meu caminho. Saia da frente."}
+      ],
+      "pronoun_policy": "masculino_padrao",
+      "voice": "Cortês e contido; após o timeskip, seco e sombrio.",
+      "laugh_signature": "Hehe (raro, contido)",
+      "address_matrix": {
+        "kael": {
+          "parte_1": "o senhor / a senhora (instrutor)",
+          "parte_2": "você"
+        }
+      }
+    }
+  },
+  "leitmotivs": {
+    "promessa_infancia": {
+      "phrase_ja": "必ず迎えに行く",
+      "search_roots": ["必ず迎えに行"],
+      "canonical_pt": "Eu vou te buscar, custe o que custar.",
+      "first_occurrence": "SCN_PROLOGO_03",
+      "occurrences": ["SCN_CAP12_07"]
+    }
+  },
+  "last_scene_handoff": {
+    "last_scene_id": "SCN_CAP01_01_DESPERTAR",
+    "last_line_id": 220,
+    "location_and_situation": "Acampamento em ruínas, ao amanhecer, após a emboscada.",
+    "emotional_state": "Desconfiança mútua; Aldric esconde a ferida.",
+    "active_hooks": ["Identidade do arqueiro mascarado", "Carta selada do chanceler"]
+  },
+  "canon_change_reason": ""
+}
