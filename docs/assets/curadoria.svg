@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="332" viewBox="0 0 1200 332" role="img" aria-labelledby="title desc">
+  <title id="title">Curadoria editorial de jogos em PT-BR</title>
+  <desc id="desc">Um castelo ao amanhecer. Na emboscada, a fala do mensageiro termina no instante da revelação. “Quem nos traiu foi o chanceler—”</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#171a40"/>
+      <stop offset=".34" stop-color="#674576"/>
+      <stop offset=".51" stop-color="#d2727f"/>
+      <stop offset=".68" stop-color="#ffbb81"/>
+      <stop offset="1" stop-color="#e87d74"/>
+    </linearGradient>
+    <linearGradient id="night">
+      <stop stop-color="#0b142c"/>
+      <stop offset=".33" stop-color="#101936" stop-opacity=".99"/>
+      <stop offset=".49" stop-color="#121a38" stop-opacity=".9"/>
+      <stop offset=".66" stop-color="#121a38" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffbc71" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#ffa075" stop-opacity="0"/>
+    </radialGradient>
+    <path id="spark" d="M0 -6V6M-5 0H5" stroke="#fff6cd" stroke-width="2"/>
+    <path id="pine" d="M0 0l-5 17h3l-9 16h6l-11 18h7l-13 21h18v16h8V72h18L9 51h7L5 33h6L2 17h3Z"/>
+    <g id="spire">
+      <path d="M-12 42h24v69h-24zM-16 38h32v6h-32zM-18 37h36l-6-6L0 0l-12 31Z"/>
+      <path d="M1 8l11 23 6 6H9Z" fill="#e58376"/>
+      <path d="M-8 50h3v8h-3zm6 0h3v8h-3zm6 0h3v8H4zm-6 23h3v7h-3z" fill="#ffd58b"/>
+    </g>
+    <g id="pines">
+      <use xlink:href="#pine" transform="translate(0 18) scale(.9)"/>
+      <use xlink:href="#pine" transform="translate(22 2) scale(1.2)"/>
+      <use xlink:href="#pine" transform="translate(46 35) scale(.7)"/>
+      <use xlink:href="#pine" transform="translate(65 24) scale(1)"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v332H0z"/>
+  <circle cx="1006" cy="119" r="181" fill="url(#halo)"/>
+  <circle cx="1006" cy="119" r="66" fill="#ffe2a3"/>
+  <g fill="#ffd7b3" opacity=".45">
+    <path d="M719 107h93l15-5h41l11 5h34l12 4H700zm293 25h38l8-5h46l-7 4h45l-14 5h-117zM706 121h72l-19 3h-76z"/>
+    <path d="M1028 99h42l8-4h27l16 5h53l-24 3h-112zm-199 40h104l21 5H787z"/>
+  </g>
+  <path fill="#804c71" d="M470 191l114-42 75 25 94-47 67 48 47-13 51 24 98 6 85-54 30 13 69-56v237H470z"/>
+  <path fill="#54365f" d="M430 190l73-47 62 19 63-37 36 46 27-12 85 37 63 7 32-32 53-13 33 18 118 4 73-36 52-4v192H430z"/>
+  <g fill="#30254d" shape-rendering="crispEdges">
+    <path d="M770 237l42-27 41-12 18-21h23v-32h41v-18h45v15h23v34l30 5 21 17 82-10 64-54v198H770Z"/>
+    <path d="M893 123h98v45h-98zM893 121l19-20h48l30 20zM923 110V44h2v66Z"/>
+    <path fill="#f18166" d="M925 45l19 2 15-4-9 7 11 4-17 4-19-3z"/>
+    <use xlink:href="#spire" transform="translate(924 51) scale(1.12)"/>
+    <use xlink:href="#spire" transform="translate(977 78) scale(.88)"/>
+    <use xlink:href="#spire" transform="translate(890 94) scale(.8)"/>
+    <use xlink:href="#spire" transform="translate(949 70) scale(.72)"/>
+    <use xlink:href="#spire" transform="translate(1008 115) scale(.57)"/>
+    <path fill="#ffd58b" d="M905 135h4v6h-4zm39-6h4v7h-4zm10 0h4v7h-4zm18 24h4v6h-4zm-49 4v-9l5-5 5 5v9z"/>
+  </g>
+  <path d="M0 173l524-37 132 38 45 23 96 24 107 21 89-41 65 4 142-50v177H0z" fill="#211f42"/>
+  <g fill="#171934">
+    <use xlink:href="#pines" transform="translate(519 108) scale(1.9)"/>
+    <use xlink:href="#pines" transform="translate(670 148) scale(1.45)"/>
+    <use xlink:href="#pines" transform="translate(775 185)"/>
+    <use xlink:href="#pines" transform="translate(1043 153) scale(1.14)"/>
+    <use xlink:href="#pines" transform="translate(1115 85) scale(2.1)"/>
+    <path d="M0 236l633-54 161 69 175-5 231-70v156H0z"/>
+  </g>
+  <g fill="#0c142b">
+    <use xlink:href="#pine" transform="translate(1194 24) scale(3.6)"/>
+    <use xlink:href="#pines" transform="translate(548 83) scale(2.9)"/>
+    <path d="M0 215l605-7 90 37 201 62 304-110v135H0z"/>
+  </g>
+  <path fill="url(#night)" d="M0 0h1200v332H0z"/>
+  <g fill="#ffebc0" opacity=".82">
+    <path d="M487 49h2v2h-2zm62 24h3v3h-3zm192-28h2v2h-2zm-102 46h3v3h-3zm250-66h2v2h-2zm-54 43h3v3h-3zm254-27h2v2h-2zm-55-16h3v3h-3zm-84 4h2v2h-2zm-163 46h2v2h-2zm373-25h2v2h-2zm-459-34h2v2h-2zm-106 202h2v2h-2zm-85 60h3v3h-3zm-195 16h2v2h-2z"/>
+    <use xlink:href="#spark" x="693" y="68"/>
+    <use xlink:href="#spark" x="1118" y="60"/>
+    <use xlink:href="#spark" x="811" y="27"/>
+    <use xlink:href="#spark" x="593" y="43"/>
+  </g>
+  <g fill="#8af4d4">
+    <path d="M62 64h33v4h4v21h-4v4H79l-10 9v-9h-7v-4h-4V68h4z"/>
+    <path fill="#101936" d="M67 76h5v5h-5zm9 0h5v5h-5zm9 0h5v5h-5z"/>
+  </g>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="117" y="87" font-size="20" font-weight="700" letter-spacing="3.6" fill="#8af4d4">SKILL PARA CODEX</text>
+    <g font-size="62" font-weight="750" letter-spacing="-2">
+      <text x="55" y="175" fill="#fff9ef">Curadoria editorial</text>
+      <text x="55" y="248" fill="#8af4d4">de jogos em PT-BR</text>
+    </g>
+    <path d="M661 196h470v6h6v85h-6v6H661v-6h-6v-85h6Z" fill="#0d142d" fill-opacity=".96" stroke="#fed499" stroke-width="3"/>
+    <path d="M675 178h170v34H675z" fill="#fed499"/>
+    <text x="694" y="201" fill="#211936" font-weight="700" font-size="16" letter-spacing="1.8">MENSAGEIRO</text>
+    <text x="685" y="257" fill="#fff8eb" font-size="26" font-weight="500">Quem nos traiu foi o chanceler—</text>
+    <path d="M1099 270h16l-8 8z" fill="#fed499"/>
+  </g>
+</svg>
