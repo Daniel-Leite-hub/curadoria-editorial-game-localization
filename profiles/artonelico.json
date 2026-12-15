@@ -1,0 +1,14 @@
+{
+  "project": "artonelico-ptbr", "adapter": "artonelico", "table": "dialogues",
+  "key": ["event_file", "entry_index"],
+  "languages": {"primary": "ja", "support": "en", "runtime": "en"},
+  "columns": {
+    "scene": "event_file", "order": "entry_index", "primary": "original_jp", "support": "original",
+    "runtime": "original", "speaker": "speaker_id", "kind": "translation_track", "locked": "locked",
+    "automatic": "automatic", "draft": "translation", "approved": "reviewed",
+    "status": "review_status", "approval_hash": "reviewed_hash"
+  },
+  "watch_columns": ["review_origin", "reviewed_at", "original_bytes", "translated_bytes", "size_ok", "error", "provider"],
+  "include_kinds": ["dialogue", "localization"], "approved_states": ["approved"],
+  "validation": {"bracket_tags": "heuristic", "ignore_newlines": true}
+}

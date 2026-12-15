@@ -1,0 +1,11 @@
+{
+  "project": "entries-ja-en", "adapter": "entries", "table": "entries",
+  "key": ["scene_id", "id"],
+  "languages": {"primary": "ja", "support": "en", "runtime": "ja"},
+  "columns": {
+    "scene": "scene_id", "order": "id", "primary": "original", "support": "text_en",
+    "runtime": "original", "approved": "approved_text", "status": "curation_status"
+  },
+  "approved_states": ["approved_direct", "approved_rewritten", "approved_validated", "approved_lqa"],
+  "approved_write_state": "approved_rewritten", "validation": {}
+}

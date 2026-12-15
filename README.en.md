@@ -6,9 +6,9 @@
   <a href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml"><img src="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/"><img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-0ea5e9?logo=githubpages&logoColor=white" alt="Live Demo"></a>
   <a href="scripts/"><img src="https://img.shields.io/badge/Python-3.10%2B%20(stdlib%20only)-3776AB?logo=python&logoColor=white" alt="Python 3.10+"></a>
-  <a href="scripts/tests/test_curadoria.py"><img src="https://img.shields.io/badge/Tests-69%20Passing-2ea44f" alt="69 Tests"></a>
+  <a href="scripts/curadoria.py"><img src="https://img.shields.io/badge/CLI-7.2.0-2ea44f" alt="CLI 7.2.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
-  <a href="references/red_team.md"><img src="https://img.shields.io/badge/Methodology-ISO%2017100%20%2F%20MQM-purple" alt="ISO 17100 / MQM"></a>
+  <a href="references/red_team.md"><img src="https://img.shields.io/badge/Methodology-MQM-purple" alt="MQM"></a>
 </p>
 
 > 🌐 **Language:** [**Português (BR)**](README.md) | English
@@ -16,27 +16,32 @@
 
 ---
 
-## In 15 Seconds: What Does This Project Do?
+## Editorial review for Brazilian Portuguese game localization
 
-Translating large narrative games (**50,000+ dialogue lines**) with LLMs routinely breaks in production: procedural code variables cause grammatical bugs at runtime (`"Equipe seu {weapon}"`), distinct characters lose their voices over dozens of hours, and massive glossaries burn context tokens.
+The same line number can occur in two scenes. A new proposal can improve a line while the approved text stays available for export. Version **7.2.0** tracks decisions by occurrence and separates translation, peer review, MQM auditing and approval.
 
-This repository is a **deterministic context-engineering and QA automation tool built in pure Python + SQLite** that prevents those failures before any line reaches the game's database:
+The example profile uses Japanese for meaning and English for context. When adapting it to another game, also identify the column that supplies engine commands. Direct mode shows source text and selected context. Review mode adds existing Brazilian Portuguese text.
 
-* **~4,250 lines of zero-dependency Python (`stdlib`)** — runs anywhere with zero `pip install`.
-* **69 automated regression tests** running continuously on **GitHub Actions** (Python 3.10, 3.12, and 3.13).
-* **~40% fewer context tokens** per scene via dynamic pruning of inactive cast members and MT drafts.
-* **Deterministic Hard Gate** blocking corrupted tags, procedural variable gender collisions (`{weapon}`), subtitle CPS violations, and terminology drift.
+### Try it on six lines
 
----
+Run this command from the repository root with Python 3.10 or later.
 
-## Technical Pillars & Capabilities
+```bash
+python -B demo/run_review.py
+```
 
-| Domain | What the System Delivers | Stack & Practices |
-| :--- | :--- | :--- |
-| **Backend & Data Engineering** | Modular CLI over SQLite with automatic schema migration, atomic file replacement (`os.replace`), rolling timestamped backups, **SHA-256** audit trails, and SQL injection hardening (`?mode=ro` + strict identifier regex). | `Python 3.10+`, `SQLite`, `CLI`, `Atomic I/O`, `SHA-256` |
-| **Quality & DevOps (CI/CD)** | **69 unit and end-to-end CLI integration tests**, 1-command isolated demo pipeline, and multi-version continuous integration on GitHub Actions. | `unittest`, `GitHub Actions`, `Deterministic QA`, `Regression` |
-| **Applied AI & Context Engineering** | Dynamic context pruning (*Scene Spotlight*), pre/post-LLM deterministic guardrails, *Context Rot* detection, and cross-model auditing (**ISO 17100 / MQM**). | `LLMs`, `Context Engineering`, `Guardrails`, `MQM` |
-| **Architecture & Documentation** | Versioned JSON/SQLite contracts, role-based *Progressive Disclosure* docs, quality benchmarks, and bilingual documentation (`PT-BR` / `EN`). | `JSON Schemas`, `Clean Docs`, `GitHub Pages` |
+The [demo](demo/run_review.py) copies a fictional catalog, simulates two authors and rejects a self-review. Each author reviews the other’s block. The coordinator writes the decisions, retries without duplicating them and checks whether a pivotal scene can close. The result is **five proposals, one pending visual check and zero new approvals**. The demo runs offline with the Python standard library.
+
+| Task | Starting point |
+| --- | --- |
+| Use the agent skill | [SKILL.md](SKILL.md) and [Codex metadata](agents/openai.yaml) |
+| Adapt a SQLite catalog or migrate from v6 | [Operations and compatibility](references/operacao.md) and [sample profile](profiles/entries.json) |
+| Divide work and preserve narrative order | [Review protocol](references/blocos.md) |
+| Check voice, meaning and engine commands | [P0–C12 criteria](references/criterios_editoriais.md) and [technical controls](references/tecnico_tokens.md) |
+| Audit pivotal scenes | [MQM review](references/red_team.md) |
+| Keep using the previous commands | [Classic CLI](references/ferramental_cli.md) and [v6 contracts](references/schemas.md) |
+
+The coordinator assigns a different subagent to each block and confirms the reviewers’ identities. The CLI checks occurrence IDs, the reviewed version, coverage and findings. It does not spawn agents or call AI services. In a narrative chain, the next translation starts after the previous block has been saved and checked. Independent blocks can be committed in one transaction.
 
 ---
 
@@ -102,9 +107,11 @@ Requires **Python 3.10+** only — zero `pip install` needed.
 # 1. Run the 8-stage end-to-end demo on an isolated temporary copy
 python -B demo/run_demo.py
 
-# 2. Run the full 69-test regression suite
+# 2. Run the regression suite
 python -B -m unittest discover -s scripts/tests -v
 ```
+
+CI runs both demos and the regression suite on Python 3.10, 3.12 and 3.13. Three optional tests require a compatible local Studio and a test catalog. See [setup](references/operacao.md).
 
 ---
 
@@ -114,7 +121,7 @@ Most AI localization pipelines rely on naive prompting or post-editing machine-t
 
 | Failure Mode | What Goes Wrong in Standard LLM Pipelines | How This Framework Solves It |
 | :--- | :--- | :--- |
-| **Post-Editese & EN Contamination** | Post-editing drafts anchors syntax to clumsy MT; translating via EN inherits invented jokes (*punch-ups*) and loses *keigo*/*yakuwarigo*. | **Direct Dyad Translation (`--strip-draft`):** strips drafts & 3rd-language columns by default (~40% token savings); enforces **Principle P0** (`JA` sovereign over `EN`, logged in `ja_en_divergence_watch`). |
+| **Post-Editese & EN Contamination** | Post-editing drafts anchors syntax to clumsy MT; translating via EN inherits invented jokes (*punch-ups*) and loses *keigo*/*yakuwarigo*. | **Direct Dyad Translation (`--strip-draft`):** strips drafts & 3rd-language columns by default; enforces **Principle P0** (`JA` sovereign over `EN`, logged in `ja_en_divergence_watch`). |
 | **Overthinking / Lexical Ennoblement** | Deep-reasoning models "literaturize" simple soldier/youth lines into stiff bookish prose. | **Anti-Ennoblement Guardrails (P0)** + Brazilian Portuguese sociolinguistic rules (`você/te`, null objects `[ø]`, initial proclisis, `a gente`) vs. formal clitics. |
 | **Context Rot / Telegraphic Drift** | Quality drops and lines get overly compressed toward the end of long scenes. | **2-Pass Cognitive Budget:** full-scene global read (~120–180 lines → `scene_brief.json`) followed by **35–50 line sub-batches** + intrinsic length-ratio drift detector. |
 | **Character Voice Drift** | Over 50+ hours, distinct characters converge into the same generic voice. | **Two-Layer Few-Shot Voice Shielding:** fixed `canonical_voice_anchors` + density-filtered `voice_exemplars` from SQLite (skips micro-lines like *"Sim."*) + `address_matrix` + `current_narrative_state`. |
@@ -124,27 +131,26 @@ Most AI localization pipelines rely on naive prompting or post-editing machine-t
 
 ---
 
-## Architecture & Pipeline
+## How the profile-based CLI works
 
 ```mermaid
 flowchart TD
-    DB[("SQLite Catalog\n(id, original JA, text_en, ...)")] --> SP["gerenciador_spotlight.py\nextract-spotlight"]
-    GM[("Master Glossary JSON\n(Characters, Terms, Leitmotivs,\nstory_state, handoff)")] --> SP
-
-    SP -->|"strip-draft + inline _pins +\npruned address_matrix +\ndensity-filtered voice_exemplars"| DOS["dossie_cena_ativa.json\n(Asymmetric Bookending)"]
-
-    DOS --> P1["Pass 1: Global Scene Diagnosis\nscene_brief.json + validate-brief\n(Turning Point, Arcs, JA x EN Watch)"]
-    P1 --> P2["Pass 2: Direct Translation & Table Read\nSub-batches of 35-50 lines"]
-
-    P2 --> VAL["validador_editorial.py\nHard Gate + Soft Gate\n(Tags, {vars}, CPS, Glyphs, PB Lint)"]
-    VAL -->|"Rejected (exit 1)"| P2
-    VAL -->|"Approved (exit 0)"| APP["apply-subbatch\nSQLite Write + rolling_translated_tail\n+ Boundary Echo Audit"]
-
-    APP --> CLOSE["Block Closure\n--require-full-stamp\n+ Context Rot Detector"]
-    CLOSE --> WB["write-back\nAtomic Merge + Timestamped Backups"]
-    CLOSE -.->|"Key Scenes (~5%)"| RT["Doubly-Blind Red Team MQM\nmqm-report + Null Calibration"]
-    CLOSE --> F4["Phase 4 & 6\naudit-canon (Drift/Hash) &\nexport-lqa / resolve-lqa"]
+    A["SQLite backup + profile"] --> B["prepare + validate-brief"]
+    B --> C{"Multiple blocks?"}
+    C -->|Yes| D["One author per block + peer review"]
+    D --> E["check-blocks → apply-blocks"]
+    C -->|No| F["check → apply"]
+    E --> G["status + audit-canon"]
+    F --> G
+    G --> H{"Pivotal scene?"}
+    H -->|Yes| I["Independent MQM review"]
+    I --> J["close --level decisions"]
+    H -->|No| J
+    J --> K["Resolve visual checks and obtain approval"]
+    K --> L["close --level approved"]
 ```
+
+A saved decision can still require a visual check. Use `export-lqa` to list these cases. The classic `apply-subbatch` command writes approved text by default. Keep the two workflows separate.
 
 ---
 
@@ -159,19 +165,25 @@ Designed with **True Progressive Disclosure** so AI agents load only the exact d
 ├── docs/
 │   ├── index.html                    # Interactive GitHub Pages showcase (PT-BR / EN)
 │   └── assets/                       # Banners, Social Preview (1280×640), and demo captures
+├── profiles/                         # SQLite field mappings and validation policies
+├── agents/openai.yaml                # Codex skill metadata
 ├── references/
+│   ├── operacao.md / blocos.md       # Profile-based CLI, migration and peer review
 │   ├── criterios_editoriais.md       # Principle P0 + 12 Canonical Linguistic & Dramatic Criteria
 │   ├── tecnico_tokens.md             # Tag parity, {var} morphosyntactic shielding, CPS, glyphs
 │   ├── red_team.md                   # Doubly-blind cross-model MQM protocol & Null Calibration
 │   ├── schemas.md                    # JSON & SQLite contracts (brief, sub-batch, delta, dossier)
 │   └── ferramental_cli.md            # Complete CLI command & flag reference
 ├── scripts/
-│   ├── gerenciador_spotlight.py      # Spotlight extractor, brief/MQM validator, write-back, LQA (~2,380 LOC)
-│   ├── validador_editorial.py        # Deterministic Hard Gate & editorial Soft Gate linter (~1,875 LOC)
-│   └── tests/
-│       └── test_curadoria.py         # 69 unit & end-to-end CLI regression tests (~1,180 LOC)
+│   ├── curadoria.py                  # Profile-based CLI
+│   ├── catalogo.py / cena.py         # SQLite adapters and scene context
+│   ├── blocos.py / fluxo.py          # Peer review, transactions, MQM and closure
+│   ├── processo.py                   # Process metrics and adjacent-line checks
+│   ├── gerenciador_spotlight.py      # Classic CLI and shared editorial rules
+│   ├── validador_editorial.py        # Shared validation and style checks
+│   └── tests/                        # Regression and integration tests
 ├── examples/                         # Validated JSON artifacts (brief, sub-batch, delta, MQM report)
-└── demo/                             # Self-contained SQLite demo & 8-stage CLI walkthrough
+└── demo/                             # Sample catalog and two offline demos
 ```
 
 ---

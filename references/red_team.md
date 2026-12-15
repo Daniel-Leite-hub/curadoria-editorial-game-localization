@@ -1,8 +1,8 @@
 # Protocolo de Auditoria Adversarial "Red Team" (Diversidade de Modelo, Dupla Cegueira e MQM)
 
-> Referência da skill `curadoria-editorial-game-localization` (`v6.0.0`). Leitura exclusiva do **Auditor Red Team** (junto com [`criterios_editoriais.md`](criterios_editoriais.md)) e do Orquestrador ao despachá-lo.
+> Referência da skill `curadoria-editorial-game-localization` (7.2.0). Leitura exclusiva do **Auditor Red Team** (junto com [`criterios_editoriais.md`](criterios_editoriais.md)) e do Orquestrador ao despachá-lo.
 
-Para blocos de ápice narrativo (~5% do corpus: *Prólogo*, *Plot Twist / Traição*, *Clímax de Ato*, *Mortes-Chave* e *Epílogo*), aplica-se **Auditoria Cega com Anotação MQM** (princípio dos quatro olhos ISO 17100 e métrica GEMBA-MQM).
+Em cenas capitais, uma segunda leitura independente verifica fidelidade, voz e impacto das falhas. O auditor recebe a versão vigente sem conhecer as conclusões dos autores.
 
 ## 1. Gatilhos e Diversidade de Modelo
 - **Obrigatório** em cenas capitais (`climax`, `plot_twist`, `morte_chave`, `prologo`, `epilogo`), salvo dispensa do usuário, e **sob demanda** quando `validador_editorial.py` acusar anomalia de expansão ou *Context Rot* (compressão anômala na 2ª metade).
@@ -31,7 +31,16 @@ Para blocos de ápice narrativo (~5% do corpus: *Prólogo*, *Plot Twist / Traiç
 | `Locale-Convention` | 6, 8 | Violação de `policies.honorifics`, meme fora de tom ou calão acima de `profanity_ceiling` |
 | `Design/Length-CPS` / `Markup/Tags` | 2, Técnico | Estouro de CPS (`17` cutscene / `14` combate / `13` infantil), glifo inválido ou tag |
 
-## 4. Validação no Hard Gate e Aplicação
+## 4. Registrar o parecer em um catálogo por perfil
+
+Use [a CLI 7.2](operacao.md) com o mesmo banco e perfil da rodada. O principal executa `mqm-input` e entrega ao auditor o pacote filtrado e os critérios. O auditor devolve `scene_id`, `review_hash`, `review_type`, `reviewer`, `evaluated_ids` e `issues`. Preserve as chaves completas. O principal confere `mqm-report` e registra o resultado com `--record`. A CLI valida as propostas contra a fonte técnica do banco e calcula a cobertura sobre todas as ocorrências elegíveis.
+
+Só um parecer `independent` ou `human` com cobertura integral vigente atende à exigência de MQM. A resolução de um crítico requer reavaliação independente ou humana, ID da ocorrência, `issue_id` e justificativa. A dispensa explícita do usuário vale apenas para a conferência indicada e mantém críticos em aberto. A revisão entre autores ocorre antes da gravação e não substitui essa etapa.
+
+## 5. Projetos com a CLI clássica
+
+Para projetos que mantenham os contratos da versão 6, o relatório clássico valida os achados e prepara correções. Ele não produz um recibo `ce_reviews` para `close`.
+
 1. O Red Team gera `parecer_mqm.json` (`proposed_text` obrigatório em `major` e `critical`).
 2. O Orquestrador valida no Hard Gate: `gerenciador_spotlight.py mqm-report --report parecer_mqm.json --db catalogo.sqlite --dossier dossie_cena_ativa.json --export-subbatch propostas_rt.json`.
 3. O Orquestrador filtra sugestões subjetivas/enobrecedoras de `propostas_rt.json`, aplica as válidas com `apply-subbatch --dossier ...` e fecha com `validador_editorial.py --lint --require-full-stamp`.

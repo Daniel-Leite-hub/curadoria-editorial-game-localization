@@ -1,6 +1,8 @@
-# Ferramental Determinístico (`scripts/`) — Referência de CLI (`v6.0.0`)
+# CLI clássica de compatibilidade
 
-> Python 3.8+ puro (stdlib), leitura SQLite imutável (`?mode=ro`) e lookup indexado `O(log N)`. Códigos de saída: `0` = aprovado; `1` = reprovado (Hard Gate, sem carimbo, brief/MQM inválido ou deriva); `2` = erro de argumentos.
+> Projetos da versão 6 podem continuar usando estes comandos. Para novas propostas, chaves compostas e revisão cruzada, consulte [a operação por perfil](operacao.md). A suíte do repositório usa Python 3.10+.
+
+`apply-subbatch` escreve diretamente em `approved_text` por padrão. Use apenas com autorização para esse destino. Os IDs devem ser únicos na tabela. A cena declarada no lote deve coincidir com `--scene-id`. A CLI detecta `scene_id` e `scene` quando disponíveis. Para outro nome, indique `--scene-col`. Aplique a mesma configuração a `mqm-report --db`. Quando há banco, a fonte técnica usada para conferir propostas vem dele. Para uma troca de cânone inclua a justificativa `canon_change_reason` além de `--accept-canon-change`.
 
 ## 1. `scripts/gerenciador_spotlight.py`
 

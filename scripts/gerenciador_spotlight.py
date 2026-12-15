@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gerenciador_spotlight.py (v6.0.0)
+gerenciador_spotlight.py (v7.2.0)
 Utilitário determinístico para operação da Arquitetura Escalável do Glossário Vivo
 (Glossário Mestre + Scene Spotlight com Inline Pinning e Poda Contextual de Matriz),
 Tradução Autoral Direta em Díade (JA Soberano + EN Estrutural -> PT-BR, sem rascunho prévio),
@@ -48,6 +48,7 @@ if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
 from validador_editorial import (  # noqa: E402
+    VERSION,
     ValidationConfig,
     ASCII_PUNCTUATION_FORBIDDEN,
     validar_hard_gate,
@@ -74,11 +75,12 @@ from validador_editorial import (  # noqa: E402
     COLUNAS_FALLBACK_TRADUCAO,
 )
 
-VERSION = "6.0.0"
+# O formato dos glossários clássicos não mudou com a nova CLI.
+GLOSSARY_SCHEMA = "6.0.0"
 
 DEFAULT_MASTER_GLOSSARY: Dict[str, Any] = {
     "metadata": {
-        "schema_version": VERSION,
+        "schema_version": GLOSSARY_SCHEMA,
         "updated_at": "",
         "dyad_languages": {
             "primary_sovereign": "ja",
@@ -328,7 +330,12 @@ def consultar_glossario_mestre(
         if not isinstance(bloco, dict):
             continue
         achados_sec: Dict[str, Any] = {}
+        if query in bloco and total_matches < limit:
+            achados_sec[query] = bloco[query]
+            total_matches += 1
         for k, v in bloco.items():
+            if k == query:
+                continue
             if total_matches >= limit:
                 break
             texto_serial = normalizar_texto_busca(f"{k} " + json.dumps(v, ensure_ascii=False))
@@ -1156,7 +1163,14 @@ def cmd_apply_subbatch(args: argparse.Namespace) -> None:
     else:
         decisoes = decisoes_raw.get("decisions", decisoes_raw.get("entries", []))
         scene_id_lote = decisoes_raw.get("scene_id")
-    scene_id_lote = args.scene_id or scene_id_lote
+    if args.scene_id is not None and scene_id_lote is not None and str(args.scene_id) != str(scene_id_lote):
+        raise ValueError("A cena do lote diverge de --scene-id.")
+    scene_id_lote = args.scene_id if args.scene_id is not None else scene_id_lote
+    dossier_ids = None
+    if isinstance(dossie_dados, dict) and "block_entries" in dossie_dados:
+        dossier_ids = {str(row[args.id_col]) for row in dossie_dados["block_entries"] if args.id_col in row}
+        if not dossier_ids:
+            raise ValueError("Dossiê sem IDs válidos para este catálogo.")
 
     if args.require_brief:
         if not os.path.exists(args.require_brief):
@@ -1165,11 +1179,14 @@ def cmd_apply_subbatch(args: argparse.Namespace) -> None:
                 "Conclua a 1ª Passagem gerando e validando o scene_brief.json antes do 1º sub-lote."
             )
             sys.exit(1)
-        ok_brief, erros_brief = validar_scene_brief(carregar_json(args.require_brief), expected_scene_id=scene_id_lote)
+        brief = carregar_json(args.require_brief)
+        ok_brief, erros_brief = validar_scene_brief(brief, expected_scene_id=scene_id_lote)
         if not ok_brief:
             for eb in erros_brief:
                 print(f"[SCENE BRIEF INVÁLIDO] {eb}")
             sys.exit(1)
+        if scene_id_lote is None:
+            scene_id_lote = brief["scene_id"]
 
     if not decisoes:
         print("[ERRO] Nenhuma decisão encontrada no arquivo informado.")
@@ -1188,6 +1205,11 @@ def cmd_apply_subbatch(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     colunas_existentes = {row["name"] for row in conn.execute(f"PRAGMA table_info({args.table})").fetchall()}
+    if scene_id_lote is not None and not args.scene_col:
+        args.scene_col = next((k for k in ("scene_id", "scene") if k in colunas_existentes), None)
+    if args.scene_col and (args.scene_col not in colunas_existentes or scene_id_lote in (None, "")):
+        conn.close()
+        raise ValueError("Confira a coluna de cena e o identificador do lote.")
     for col_obrig, rotulo in ((args.id_col, "ID"), (args.original_col, "original"), (args.traducao_col, "tradução")):
         if col_obrig not in colunas_existentes:
             conn.close()
@@ -1217,17 +1239,14 @@ def cmd_apply_subbatch(args: argparse.Namespace) -> None:
     }
     operacoes: List[Dict[str, Any]] = []
 
+    # A seleção validada e a escrita pertencem à mesma transação.
+    conn.execute("BEGIN IMMEDIATE")
     for pos, item in enumerate(decisoes, 1):
         rec_id = item.get("id")
         rotulo_id = f"ID '{rec_id}'" if rec_id is not None else f"item #{pos}"
         if rec_id is None:
             erros.append(f"{rotulo_id}: campo 'id' ausente.")
             continue
-        if str(rec_id) in ids_vistos:
-            erros.append(f"{rotulo_id}: ID duplicado no sub-lote.")
-            continue
-        ids_vistos.add(str(rec_id))
-
         acao_bruta = item.get("action")
         if not acao_bruta:
             erros.append(f"{rotulo_id}: campo 'action' ausente (use translated, rewritten, validated ou pending_ingame).")
@@ -1244,18 +1263,30 @@ def cmd_apply_subbatch(args: argparse.Namespace) -> None:
             erros.append(f"{rotulo_id}: 'pendente_verificacao_ingame' exige 'note' explicando o que verificar na LQA.")
             continue
 
-        linha = conn.execute(f"SELECT * FROM {args.table} WHERE {args.id_col} = ?", (rec_id,)).fetchone()
-        if not linha:
+        if dossier_ids is not None and str(rec_id) not in dossier_ids:
+            erros.append(f"{rotulo_id}: ocorrência fora do dossiê.")
+            continue
+        matches = conn.execute(f"SELECT * FROM {args.table} WHERE {args.id_col} = ? LIMIT 2", (rec_id,)).fetchall()
+        if not matches:
             erros.append(f"{rotulo_id}: não encontrado na tabela '{args.table}'.")
             continue
+        if len(matches) > 1:
+            erros.append(f"{rotulo_id}: ID ambíguo. Use uma chave estrutural em curadoria.py.")
+            continue
+        linha = matches[0]
         linha_dict = dict(linha)
+        rec_id = linha_dict[args.id_col]
+        if str(rec_id) in ids_vistos:
+            erros.append(f"{rotulo_id}: ID duplicado no sub-lote.")
+            continue
+        ids_vistos.add(str(rec_id))
 
         if (args.start_id is not None or args.end_id is not None) and not id_no_intervalo(
             linha_dict.get(args.id_col), args.start_id, args.end_id
         ):
             erros.append(f"{rotulo_id}: fora do intervalo declarado do bloco ({args.start_id}–{args.end_id}).")
             continue
-        if args.scene_col and scene_id_lote and str(linha_dict.get(args.scene_col)) != str(scene_id_lote):
+        if args.scene_col and str(linha_dict.get(args.scene_col)) != str(scene_id_lote):
             erros.append(
                 f"{rotulo_id}: pertence à cena '{linha_dict.get(args.scene_col)}', não a '{scene_id_lote}'."
             )
@@ -1361,7 +1392,6 @@ def cmd_apply_subbatch(args: argparse.Namespace) -> None:
 
     carimbo = agora_iso()
     try:
-        conn.execute("BEGIN IMMEDIATE")
         for col in colunas_a_criar:
             conn.execute(f"ALTER TABLE {args.table} ADD COLUMN {col} TEXT")
         if not args.no_history:
@@ -1376,7 +1406,9 @@ def cmd_apply_subbatch(args: argparse.Namespace) -> None:
                 campos.append("updated_at = ?")
                 valores.append(carimbo)
             valores.append(op["id"])
-            conn.execute(f"UPDATE {args.table} SET {', '.join(campos)} WHERE {args.id_col} = ?", valores)
+            update = conn.execute(f"UPDATE {args.table} SET {', '.join(campos)} WHERE {args.id_col} = ?", valores)
+            if update.rowcount != 1:
+                raise sqlite3.IntegrityError("A ocorrência não pôde ser atualizada individualmente.")
             if not args.no_history:
                 conn.execute(
                     "INSERT INTO curation_history (record_id, scene_id, status, previous_text, new_text, "
@@ -1490,9 +1522,19 @@ def detectar_conflitos_canonicos(mestre: Dict[str, Any], delta_secoes: Dict[str,
                 continue
             for campo in campos:
                 velho, novo = antigos.get(campo), dados_novos.get(campo)
-                if velho not in (None, "") and novo not in (None, "") and velho != novo:
+                if campo in dados_novos and velho not in (None, "") and velho != novo:
                     conflitos.append({"section": secao, "key": chave, "field": campo, "old": velho, "new": novo})
     return conflitos
+
+
+def handoff_valido(handoff: Any) -> bool:
+    """Aceita IDs escalares do fluxo clássico e chaves compostas do catálogo por perfil."""
+    return (isinstance(handoff, dict) and all(k in handoff for k in HANDOFF_REQUIRED_KEYS)
+            and handoff["last_scene_id"] not in (None, "") and handoff["last_line_id"] not in (None, "", [])
+            and all(isinstance(handoff[k], str) and handoff[k].strip()
+                    for k in ("location_and_situation", "emotional_state"))
+            and isinstance(handoff["active_hooks"], list)
+            and all(isinstance(h, str) and h.strip() for h in handoff["active_hooks"]))
 
 
 def cmd_write_back(args: argparse.Namespace) -> None:
@@ -1516,7 +1558,7 @@ def cmd_write_back(args: argparse.Namespace) -> None:
         "leitmotivs": delta.get("leitmotivs", delta.get("new_leitmotivs", {})) or {},
     }
     for nome, conteudo in secoes.items():
-        if not isinstance(conteudo, dict):
+        if not isinstance(conteudo, dict) or not all(isinstance(v, dict) for v in conteudo.values()):
             print(f"[ERRO] A seção '{nome}' do delta deve ser um objeto {{chave: dados}}.")
             sys.exit(2)
 
@@ -1529,11 +1571,12 @@ def cmd_write_back(args: argparse.Namespace) -> None:
             faltando = [k for k in HANDOFF_REQUIRED_KEYS if k not in novo_handoff]
             if faltando:
                 erros.append(f"'last_scene_handoff' sem os campos obrigatórios: {faltando}.")
-            elif not isinstance(novo_handoff.get("active_hooks"), list):
-                erros.append("'last_scene_handoff.active_hooks' deve ser uma lista.")
+            elif not handoff_valido(novo_handoff):
+                erros.append("Informe localização, situação, emoção e uma lista de ganchos válidos.")
 
     conflitos = detectar_conflitos_canonicos(mestre, secoes)
-    if conflitos and not args.accept_canon_change:
+    motivo = delta.get("canon_change_reason")
+    if conflitos and not (args.accept_canon_change and isinstance(motivo, str) and motivo.strip()):
         erros.append(
             f"{len(conflitos)} mudança(s) de cânone detectada(s). O Glossário Mestre NÃO foi alterado. "
             "Se a mudança for intencional e aprovada pelo Editor-Chefe, reexecute com --accept-canon-change "
@@ -1579,7 +1622,7 @@ def cmd_write_back(args: argparse.Namespace) -> None:
         mestre["last_scene_handoff"] = novo_handoff
 
     meta["updated_at"] = agora_iso()
-    meta["schema_version"] = VERSION
+    meta["schema_version"] = GLOSSARY_SCHEMA
 
     resumo = (
         f"  - Total acumulado no Glossário Mestre: "
@@ -1742,13 +1785,14 @@ def avaliar_parecer_mqm(
         erros.append("Campo obrigatório 'scene_id' ausente.")
 
     total_linhas = parecer.get("evaluated_lines_count")
-    if not isinstance(total_linhas, int) or total_linhas <= 0:
+    if type(total_linhas) is not int or total_linhas <= 0:
         erros.append("'evaluated_lines_count' deve ser inteiro positivo.")
         total_linhas = 0
 
     curator_model = str(parecer.get("curator_model") or "").strip().lower()
     auditor_model = str(parecer.get("auditor_model") or "").strip().lower()
-    if not auditor_model or auditor_model in ("inherit", "self") or (curator_model and curator_model == auditor_model):
+    if parecer.get("review_type") != "human" and (not auditor_model or auditor_model in ("inherit", "self")
+            or (curator_model and curator_model == auditor_model)):
         avisos.append(
             "[VIÉS DE AUTOPREFERÊNCIA] O Red Team usou o mesmo modelo do curador ou 'inherit' "
             f"(curator={curator_model or '?'}, auditor={auditor_model or '?'}). LLMs reconhecem e favorecem "
@@ -1784,7 +1828,7 @@ def avaliar_parecer_mqm(
             erros.append(f"issues[{idx}] (ID {rec_id}): severity inválida {sev!r} (use neutral, minor, major, critical).")
             continue
         crit = iss.get("criterion")
-        if not isinstance(crit, int) or not (0 <= crit <= 12):
+        if type(crit) is not int or not (0 <= crit <= 12):
             erros.append(f"issues[{idx}] (ID {rec_id}): 'criterion' deve ser inteiro de 0 (P0) a 12.")
         if not str(iss.get("diagnosis") or "").strip():
             erros.append(f"issues[{idx}] (ID {rec_id}): 'diagnosis' obrigatório.")
@@ -1793,10 +1837,11 @@ def avaliar_parecer_mqm(
         if sev in ("major", "critical") and not proposta:
             erros.append(f"issues[{idx}] (ID {rec_id}): severidade '{sev}' exige 'proposed_text' concreto.")
 
+        if originais_por_id is not None and str(rec_id) not in originais_por_id:
+            erros.append(f"issues[{idx}]: ID {rec_id} ausente do catálogo.")
+            continue
         if proposta:
-            orig_ref = iss.get("original")
-            if orig_ref is None and originais_por_id is not None and rec_id is not None:
-                orig_ref = originais_por_id.get(str(rec_id))
+            orig_ref = originais_por_id[str(rec_id)] if originais_por_id is not None else iss.get("original")
             if orig_ref is not None:
                 ok_hg, erros_hg = validar_hard_gate(str(orig_ref), proposta, config=cfg)
                 if not ok_hg:
@@ -1855,6 +1900,12 @@ def cmd_mqm_report(args: argparse.Namespace) -> None:
         ids_issues = [iss.get("id") for iss in (parecer.get("issues") or []) if isinstance(iss, dict) and iss.get("id") is not None]
         if ids_issues:
             lookup = carregar_linhas_por_ids_sqlite(args.db, args.table, args.id_col, ids_issues)
+            for row in lookup.values():
+                col = args.scene_col or next((k for k in ("scene_id", "scene") if k in row), None)
+                if col and (col not in row or str(row[col]) != str(parecer.get("scene_id"))):
+                    raise ValueError("Ocorrência MQM fora da cena indicada.")
+                if not str(row.get(args.original_col) or "").strip():
+                    raise ValueError("Fonte ausente no catálogo para a avaliação MQM.")
             originais_por_id = {k: str(v.get(args.original_col) or "") for k, v in lookup.items()}
 
     ok, erros, avisos, metricas = avaliar_parecer_mqm(
@@ -2305,6 +2356,7 @@ def main():
     p_mqm.add_argument("--db", default=None, help="Banco SQLite para validar 'proposed_text' no Hard Gate contra o original")
     p_mqm.add_argument("--table", default="entries", help="Tabela no SQLite (padrão: entries)")
     p_mqm.add_argument("--id-col", default="id", help="Coluna de ID no SQLite")
+    p_mqm.add_argument("--scene-col", help="Coluna de cena, detectada automaticamente para scene_id e scene")
     p_mqm.add_argument("--original-col", default="original", help="Coluna do texto original no SQLite")
     p_mqm.add_argument("--dossier", default=None, help="Dossiê/Glossário para políticas técnicas do Hard Gate")
     p_mqm.add_argument("--ignore-newlines", action="store_true")

@@ -1,6 +1,8 @@
 # Salvaguardas Técnicas: Tags, Variáveis Procedurais, Glifos, CPS e Anti-Goodhart
 
-> Referência da skill `curadoria-editorial-game-localization` (`v6.0.0`). Aplicada por `validador_editorial.py` e `gerenciador_spotlight.py`.
+> Os dois fluxos compartilham `validador_editorial.py`. As opções de linha de comando abaixo pertencem ao fluxo clássico. Em `curadoria.py`, use os [campos de validação do perfil](operacao.md).
+
+Compare as sequências com a coluna `runtime`, mesmo quando outra língua orienta o significado. Em motores com itálico `@i` e `@/i`, use `"literal_controls":["@i","@/i"]` dentro de `validation`. Traduzir `@imove@/i` para `@imexer@/i` preserva os dois marcadores. Remover ou inverter uma das tags deve bloquear a proposta. Compare também com o validador nativo do motor.
 
 ## 1. Paridade de Controles, Colchetes e Desacoplamento de `\n`
 Marcadores (`[00XX]`, `＠XXXXXX#XX`), escapes ANSI/Hex (`\x1bC...`, `\x1bR`, literal `\x1bC2`), tags (`<...>`) e variáveis (`{player_name}`, `{item.name}`, `{0:N2}`, `%s`, `%d`, `%1$s`, `%.2f`, `%%`) preservam identidade e quantidade exatas em relação ao original.

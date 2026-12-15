@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Suíte de regressão da skill curadoria-editorial-game-localization (v6.0.0).
+Suíte de regressão da CLI clássica de curadoria.
 Execução (sem dependências externas):
     python -B -m unittest discover -s scripts/tests -v
 """
@@ -314,10 +314,43 @@ class TestCLI(unittest.TestCase):
         r = self._apply([{"id": 12, "action": "validated"}], "--no-create-columns")
         self.assertNotEqual(r.returncode, 0)
 
+    def test_scene_id_do_lote_restringe_escrita_mesmo_sem_flag(self):
+        payload = {"scene_id":"A", "decisions":[{"id":25, "action":"translated","approved_text":"Outra cena."}]}
+        for flags in ((), ("--scene-id", "B")):
+            self.assertNotEqual(self._apply(payload, *flags).returncode, 0)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute("SELECT approved_text FROM entries WHERE id=25").fetchone(), ("linha 25",))
+        db.close()
+
+    def test_id_ambiguo_nao_atualiza_duas_cenas(self):
+        with sqlite3.connect(self.db) as db:
+            db.execute("CREATE TABLE repeated AS SELECT * FROM entries")
+            db.execute("INSERT INTO repeated VALUES (1,'B','other','outra')")
+        db.close()
+        r = self._apply([{"id":1,"action":"translated","approved_text":"Nova."}], "--table", "repeated")
+        self.assertNotEqual(r.returncode, 0)
+        db = sqlite3.connect(self.db)
+        self.assertEqual(db.execute("SELECT approved_text FROM repeated WHERE id=1 ORDER BY scene").fetchall(),
+                         [("linha 1",),("outra",)])
+        db.close()
+
+    def test_mqm_confere_id_cena_e_original_do_banco(self):
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE entries SET original='Look {item}' WHERE id=1")
+        db.close()
+        path = os.path.join(self.d, "parecer.json")
+        for key in (1, 25, 404):
+            issue = {"id":key, "severity":"major", "criterion":2, "mqm_category":"Markup/Tags",
+                     "diagnosis":"Controle ausente.", "original":"Look", "proposed_text":"Olhe."}
+            gravar_json(path, {"scene_id":"A","evaluated_lines_count":1,"issues":[issue]})
+            r = rodar(GERENCIADOR,"mqm-report","--report",path,"--db",self.db)
+            self.assertNotEqual(r.returncode, 0, (key, r.stdout))
+
     def test_apply_rejeita_typo_duplicado_fora_do_bloco_e_pendente_sem_nota(self):
         for decisoes, extra in [
             ([{"id": 13, "action": "valdiated", "approved_text": "x"}], ()),
             ([{"id": 13, "action": "validated"}, {"id": 13, "action": "validated"}], ()),
+            ([{"id": 13, "action": "validated"}, {"id": "013", "action": "validated"}], ()),
             ([{"id": 25, "action": "validated"}], ("--start-id", "10", "--end-id", "20")),
             ([{"id": 25, "action": "validated"}], ("--scene-col", "scene", "--scene-id", "A")),
             ([{"id": 14, "action": "pending_ingame", "approved_text": "x"}], ()),

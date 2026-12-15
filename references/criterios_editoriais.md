@@ -1,6 +1,6 @@
 # Princípio P0 e os 12 Critérios Editoriais, Dramáticos e Sociolinguísticos Canônicos
 
-> Referência da skill `curadoria-editorial-game-localization` (`v6.0.0` — *High-Reasoning LLMs*). Leitura obrigatória em eixos narrativos/expressivos e no Red Team. Em UI/Tutoriais, priorize **P0 + Critérios 6, 7, 10 e 12** (`recency_anchor.active_guidelines`).
+> Critérios comuns aos dois fluxos. Leia o conjunto na narrativa e na auditoria MQM. Em interface e tutoriais, priorize **P0 e os critérios 6, 7, 10 e 12**. Os exemplos usam JA como fonte principal e EN como apoio. Em outros projetos, confirme o papel das fontes no perfil.
 
 ---
 
@@ -29,6 +29,8 @@ Na **Tradução Direta em Díade (`JA + EN → PT-BR`)**, rascunhos prévios sã
 - **Ramos Não Contíguos:** Quando as reações estiverem em IDs distantes por salto/ponteiro, extraia o dossiê com `--choice-links-col` e inspecione `branch_context_readonly` antes de fechar as opções.
 
 ### 4. Emissão Sonora e Vocalizações (Política de Projeto)
+Para legendas acessíveis identificadas em `validation.sdh_kinds`, preserve as indicações sonoras exigidas pelo jogo. Nos demais diálogos, siga a política abaixo.
+
 - **Zero Rubricas Descritivas:** Proibido `"*suspiro*"`, `"(risos)"`, `"[suspiro]"`, `"*ri*"`, `"Suspiro..."` ou decalques (*"sigh"*, *"gasp"*, *"chuckle"*). Bloqueadas no Hard Gate (preservando itálicos dramáticos legítimos como `"Ele *ri da nossa desgraça*"`).
 - **Política Macro (`policies.vocalizations`):** `transliterada` (*"Haa..."*, *"Fuu..."*, *"Tsc"*), `repertorio_ptbr` (*"Ai, ai..."*, *"Ufa..."*, *"Hunf"*) ou `hibrida`, respeitando a `laugh_signature` de cada personagem.
 

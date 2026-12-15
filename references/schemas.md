@@ -1,6 +1,6 @@
 # Schemas de Dados: Banco, Scene Brief, Sub-Lote, Delta, Dossiê e Parecer MQM
 
-> Referência da skill `curadoria-editorial-game-localization` (`v6.0.0`). Exemplos completos testados em [`examples/`](../examples/).
+> Contratos da CLI clássica da versão 6. Para `curadoria.py`, consulte [a migração e o formato por perfil](operacao.md), o [plano de revisão cruzada](blocos.md) e o [brief com chave composta](../examples/brief.json).
 
 ## 1. Banco SQLite (`entries` e `curation_history`)
 

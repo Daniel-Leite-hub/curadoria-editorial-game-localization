@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pipeline de Curadoria Editorial — Localização de Jogos (JA + EN → PT-BR)</title>
-  <meta name="description" content="Ferramenta determinística em Python puro e SQLite para automação, engenharia de contexto e QA na localização de jogos com LLMs. 69 testes automatizados e CI." />
+  <meta name="description" content="Cada fala tem uma origem, um autor e uma decisão. O projeto combina revisão cruzada, histórico em SQLite e auditoria MQM para localizar jogos em português brasileiro." />
   <meta property="og:title" content="Pipeline de Curadoria Editorial para Localização de Jogos" />
-  <meta property="og:description" content="Automação em Python + SQLite para tradução direta JA + EN → PT-BR com LLMs: proteção de variáveis, memória de voz e QA determinístico (69 testes no CI)." />
+  <meta property="og:description" content="Cada fala tem uma origem, um autor e uma decisão. O projeto combina revisão cruzada, histórico em SQLite e auditoria MQM para localizar jogos em português brasileiro." />
   <meta property="og:image" content="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/assets/social-preview.png" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -301,7 +301,7 @@
         Automação e Controle de Qualidade para <span class="gradient-text">Localização de Jogos com IA</span>
       </h1>
       <p class="hero-sub" data-i18n="hero_sub">
-        Traduzir jogos com 50.000+ falas usando LLMs costuma quebrar variáveis de código em runtime, apagar a personalidade dos personagens e desperdiçar tokens. Este projeto em Python + SQLite resolve isso de forma determinística, sem dependências externas e com 69 testes rodando em CI.
+        Cada fala tem uma origem, um autor e uma decisão. O projeto combina revisão cruzada, histórico em SQLite e auditoria MQM para localizar jogos em português brasileiro.
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#playground" data-i18n="cta_demo">Testar Validador ao Vivo ↓</a>
@@ -311,20 +311,20 @@
 
       <div class="metrics">
         <div class="metric-card">
-          <div class="val">~4.250</div>
-          <div class="lbl" data-i18n="m1">Linhas de Python puro (stdlib)</div>
+          <div class="val">7.2.0</div>
+          <div class="lbl" data-i18n="m1">Versão da CLI</div>
         </div>
         <div class="metric-card">
-          <div class="val" style="color:var(--emerald)">69 / 69</div>
-          <div class="lbl" data-i18n="m2">Testes automatizados no CI</div>
+          <div class="val" style="color:var(--emerald)">3.10+</div>
+          <div class="lbl" data-i18n="m2">Python compatível</div>
         </div>
         <div class="metric-card">
           <div class="val" style="color:var(--cyan)">0 deps</div>
           <div class="lbl" data-i18n="m3">Funciona sem pip install</div>
         </div>
         <div class="metric-card">
-          <div class="val" style="color:var(--indigo)">~40%</div>
-          <div class="lbl" data-i18n="m4">Economia de tokens de contexto</div>
+          <div class="val" style="color:var(--indigo)">2</div>
+          <div class="lbl" data-i18n="m4">Demonstrações locais</div>
         </div>
       </div>
     </section>
@@ -415,7 +415,7 @@
         <div class="sec-tag" data-i18n="pipe_tag">ARQUITETURA END-TO-END</div>
         <h2 data-i18n="pipe_title">Como o Pipeline Funciona em 8 Etapas</h2>
         <p data-i18n="pipe_desc">
-          Cada estágio tem contrato JSON/SQLite estrito, leitura em modo somente-leitura e gravação atômica com backups datados.
+          O principal coordena os autores e grava as decisões. As verificações acompanham a versão de cada fala.
         </p>
       </div>
       <div class="pipe-grid" id="pipeGrid"></div>
@@ -443,7 +443,7 @@
       <div class="author-links">
         <a class="btn btn-primary" href="https://www.linkedin.com/in/danielnunesleitedev/" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a class="btn btn-outline" href="https://github.com/Daniel-Leite-hub" target="_blank" rel="noopener">GitHub ↗</a>
-        <a class="btn btn-outline" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases" target="_blank" rel="noopener">Release v6.0.0 ↗</a>
+        <a class="btn btn-outline" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases" target="_blank" rel="noopener">Releases ↗</a>
       </div>
     </div>
   </footer>
@@ -454,9 +454,9 @@
         nav_qa: "Testar Validador", nav_cmp: "Antes vs. Depois", nav_pipe: "Arquitetura", nav_skills: "Engenharia",
         eyebrow: "PYTHON PURO • SQLITE • ENGENHARIA DE CONTEXTO • QA DETERMINÍSTICO",
         hero_title: 'Automação e Controle de Qualidade para <span class="gradient-text">Localização de Jogos com IA</span>',
-        hero_sub: "Traduzir jogos com 50.000+ falas usando LLMs costuma quebrar variáveis de código em runtime, apagar a personalidade dos personagens e desperdiçar tokens. Este projeto em Python + SQLite resolve isso de forma determinística, sem dependências externas e com 69 testes rodando em CI.",
+        hero_sub: "Cada fala tem uma origem, um autor e uma decisão. O projeto combina revisão cruzada, histórico em SQLite e auditoria MQM para localizar jogos em português brasileiro.",
         cta_demo: "Testar Validador ao Vivo ↓", cta_repo: "Ver Código-Fonte no GitHub ↗",
-        m1: "Linhas de Python puro (stdlib)", m2: "Testes automatizados no CI", m3: "Funciona sem pip install", m4: "Economia de tokens de contexto",
+        m1: "Versão da CLI", m2: "Python compatível", m3: "Funciona sem pip install", m4: "Demonstrações locais",
         qa_tag: "DEMO INTERATIVA (SEM INSTALAR NADA)", qa_title: "Experimente o Hard Gate Determinístico",
         qa_desc: "Antes de qualquer tradução gerada por IA ser gravada no banco SQLite do jogo, o validador bloqueia automaticamente bugs técnicos e desvios editoriais. Alterne entre os exemplos reais da demo ou edite o texto abaixo para ver as regras agindo em tempo real.",
         preset_bad: "✕ Exemplo Reprovado (Sub-lote com Bugs)", preset_good: "✔ Exemplo Aprovado (Sub-lote Curado)",
@@ -468,7 +468,7 @@
         lbl_ja: "JAPONÊS SOBERANO (JA)", lbl_en: "INGLÊS ESTRUTURAL (EN)",
         lbl_bad: "✕ SAÍDA GENÉRICA DE IA / MT", lbl_good: "✔ SAÍDA DO PIPELINE (PT-BR)",
         pipe_tag: "ARQUITETURA END-TO-END", pipe_title: "Como o Pipeline Funciona em 8 Etapas",
-        pipe_desc: "Cada estágio tem contrato JSON/SQLite estrito, leitura em modo somente-leitura e gravação atômica com backups datados.",
+        pipe_desc: "O principal coordena os autores e grava as decisões. As verificações acompanham a versão de cada fala.",
         sk_tag: "FUNDAMENTOS DE ENGENHARIA", sk_title: "Pilares Técnicos do Projeto",
         sk_desc: "Construído com foco em confiabilidade, portabilidade sem dependências externas e auditabilidade ponta a ponta para fluxos reais de produção.",
         author_bio: "Estudante de Análise e Desenvolvimento de Sistemas (IFPI) • Python, SQLite, Rust, Kotlin & TypeScript • Piauí, Brasil",
@@ -487,9 +487,9 @@
         nav_qa: "Try Validator", nav_cmp: "Before vs. After", nav_pipe: "Architecture", nav_skills: "Engineering",
         eyebrow: "PURE PYTHON • SQLITE • CONTEXT ENGINEERING • DETERMINISTIC QA",
         hero_title: 'Automation & Quality Gates for <span class="gradient-text">AI Game Localization</span>',
-        hero_sub: "Translating 50,000+ game dialogue lines with LLMs often breaks runtime code variables, flattens character voices, and wastes context tokens. This zero-dependency Python + SQLite framework solves those failure modes deterministically — backed by 69 automated CI tests.",
+        hero_sub: "Track each line from source to decision. This Python project combines peer review, SQLite history and MQM audits for Brazilian Portuguese game localization.",
         cta_demo: "Try Live Validator ↓", cta_repo: "View Source on GitHub ↗",
-        m1: "Lines of pure Python (stdlib)", m2: "Automated tests on CI", m3: "Zero pip dependencies", m4: "Context token reduction",
+        m1: "CLI version", m2: "Python version", m3: "Zero pip dependencies", m4: "Offline demos",
         qa_tag: "INTERACTIVE DEMO (NO INSTALL NEEDED)", qa_title: "Try the Deterministic Hard Gate",
         qa_desc: "Before any AI-generated line reaches the game's SQLite database, the validator deterministically blocks runtime bugs and editorial defects. Switch presets or edit the candidate line live.",
         preset_bad: "✕ Blocked Sample (Defective Sub-batch)", preset_good: "✔ Passed Sample (Curated Sub-batch)",
@@ -501,7 +501,7 @@
         lbl_ja: "SOVEREIGN JAPANESE (JA)", lbl_en: "STRUCTURAL ENGLISH (EN)",
         lbl_bad: "✕ GENERIC LLM / MT OUTPUT", lbl_good: "✔ PIPELINE OUTPUT (PT-BR)",
         pipe_tag: "END-TO-END ARCHITECTURE", pipe_title: "How the 8-Stage Pipeline Works",
-        pipe_desc: "Each stage enforces strict JSON/SQLite contracts, read-only inspection queries, and atomic writes with timestamped backups.",
+        pipe_desc: "The coordinator assigns authors and saves decisions. Each review is tied to the version of the line it covers.",
         sk_tag: "ENGINEERING FOUNDATIONS", sk_title: "Core Technical Pillars",
         sk_desc: "Built with a focus on reliability, zero-dependency portability, and end-to-end auditability for real production workflows.",
         author_bio: "Systems Analysis & Development Student (IFPI) • Python, SQLite, Rust, Kotlin & TypeScript • Brazil",
@@ -597,14 +597,14 @@
     ];
 
     const PIPELINE_STEPS = [
-      { n: "01", pt: ["Scene Spotlight", "Extrai apenas o elenco ativo, poda relações irrelevantes da address_matrix, injeta _pins inline e oculta rascunhos (--strip-draft)."], en: ["Scene Spotlight", "Extracts only active characters, prunes irrelevant address_matrix links, injects inline _pins, and strips MT drafts (--strip-draft)."] },
-      { n: "02", pt: ["Memória de Voz", "Seleciona exemplos reais do SQLite filtrados por densidade (ignorando micro-falas como 'Sim.') + âncoras fixas de personalidade."], en: ["Voice Memory", "Pulls density-filtered SQLite exemplars (skipping micro-lines like 'Sim.') alongside fixed canonical voice anchors."] },
-      { n: "03", pt: ["1ª Passagem (Brief)", "Mapeia o arco emocional, turning point e divergências JA×EN em scene_brief.json validado por contrato."], en: ["Pass 1 (Brief)", "Maps emotional arcs, turning points, and JA×EN divergences in a contract-validated scene_brief.json."] },
-      { n: "04", pt: ["2ª Passagem (Sub-lotes)", "Tradução direta em blocos curtos (35–50 falas) com rolling_translated_tail para evitar Context Rot."], en: ["Pass 2 (Sub-batches)", "Direct translation in tight 35–50 line chunks with rolling_translated_tail to prevent Context Rot."] },
-      { n: "05", pt: ["Hard & Soft Gate", "Validação determinística de tags, variáveis {var}, CPS, glifos e lint de oralidade antes de tocar o banco."], en: ["Hard & Soft Gate", "Deterministic validation of XML tags, {var} tokens, CPS reading speed, glyphs, and spoken PT-BR lint."] },
-      { n: "06", pt: ["SQLite Atômico", "Gravação validada no catálogo, migração automática de curation_history e backups datados via os.replace."], en: ["Atomic SQLite", "Validated catalog persistence, auto-migrated curation_history with SHA-256 hashes, and os.replace backups."] },
-      { n: "07", pt: ["Red Team MQM", "Auditoria duplamente cega em cenas-chave (~5%) com outro modelo e Calibração Nula obrigatória."], en: ["Red Team MQM", "Doubly-blind cross-model MQM audit on key scenes (~5%) with mandatory Null Calibration."] },
-      { n: "08", pt: ["Audit Canon & LQA", "Detecção retroativa de deriva terminológica/hash e exportação automática de roteiro para LQA in-game."], en: ["Canon Audit & LQA", "Retroactive terminology/hash drift audit and automated export of visual checklists for in-game LQA."] }
+      { n: "01", pt: ["Fontes e escopo","O perfil define a chave de cada fala, a fonte principal, a língua de apoio e os controles do motor."], en: ["Sources and scope","The profile maps line IDs, the primary source, supporting language and engine controls."] },
+      { n: "02", pt: ["Leitura da cena","O brief registra mudanças de tom, interlocutores e divergências entre as fontes."], en: ["Scene reading","The brief records shifts in tone, speaker relationships and differences between sources."] },
+      { n: "03", pt: ["Autoria por bloco","Cada subagente prepara um bloco. Na trama principal, o autor usa o contexto da etapa anterior."], en: ["Block assignments","Each subagent drafts one block. In the main story, each author uses the previous block’s context."] },
+      { n: "04", pt: ["Revisão cruzada","Outro autor confere todas as falas. Uma edição invalida o parecer da versão anterior."], en: ["Peer review","A different author checks every line. Edits invalidate the previous review."] },
+      { n: "05", pt: ["Verificação técnica","A CLI compara tags e variáveis. O perfil define os limites de leitura e os glifos proibidos."], en: ["Technical checks","The CLI compares tags and variables. Each profile specifies reading limits and unsupported glyphs."] },
+      { n: "06", pt: ["Gravação no SQLite","O principal grava as propostas e os recibos. Repetir o mesmo lote recupera o resultado."], en: ["SQLite transaction","The coordinator saves proposals and receipts. Replaying a batch returns its recorded result."] },
+      { n: "07", pt: ["Auditoria MQM","Cenas capitais exigem uma análise independente. Erros críticos precisam de reavaliação."], en: ["MQM audit","Pivotal scenes require independent review. Critical errors require reassessment."] },
+      { n: "08", pt: ["Fechamento e LQA","O relatório separa propostas, aprovações e dúvidas que precisam ser verificadas no jogo."], en: ["Closure and LQA","The report separates proposals, approvals and questions that require in-game verification."] }
     ];
 
     const SKILLS = [
@@ -612,7 +612,7 @@
         pt: {
           title: "Backend, Dados & Segurança (Python + SQLite)",
           items: [
-            "~4.250 linhas em Python puro (stdlib) sem dependências externas — deploy trivial em qualquer ambiente.",
+            "Perfis de catálogo com chaves compostas e comandos do motor configuráveis.",
             "Escrita atômica com os.replace, backups datados automáticos e trilha de auditoria SHA-256 (NFC).",
             "Hardening contra SQL injection via regex estrita de identificadores e modo somente-leitura (?mode=ro)."
           ],
@@ -621,7 +621,7 @@
         en: {
           title: "Backend, Data & Safety (Python + SQLite)",
           items: [
-            "~4,250 LOC in pure stdlib Python with zero third-party dependencies for frictionless portability.",
+            "Catalog profiles with composite keys and configurable runtime commands.",
             "Atomic writes via os.replace, rolling timestamped backups, and SHA-256 (NFC) source drift tracking.",
             "SQL identifier regex hardening and read-only SQLite URI mode (?mode=ro) during extraction/audits."
           ],
@@ -632,40 +632,40 @@
         pt: {
           title: "Qualidade de Software, Testes & CI/CD",
           items: [
-            "69 testes automatizados (unitários + integração CLI de ponta a ponta) com unittest.",
+            "Testes de conflitos, recuperação e repetição de lotes sem decisões duplicadas.",
             "Pipeline GitHub Actions validando automaticamente Python 3.10, 3.12 e 3.13 a cada push.",
-            "Demo executável em 1 comando cobrindo 8 etapas reais em cópia temporária isolada."
+            "Duas demonstrações locais em cópias temporárias, com revisão cruzada simulada."
           ],
-          tags: ["69 Testes", "GitHub Actions CI", "Regressão", "E2E Demo"]
+          tags: ["unittest", "GitHub Actions CI", "Regressão", "E2E Demo"]
         },
         en: {
           title: "Software Quality, Testing & CI/CD",
           items: [
-            "69 automated unit and end-to-end CLI regression tests built with Python unittest.",
+            "Regression tests for conflicts, recovery and retries without duplicate decisions.",
             "GitHub Actions CI matrix verifying Python 3.10, 3.12, and 3.13 on every push and PR.",
-            "1-command executable demo running all 8 stages against an isolated temporary SQLite copy."
+            "Two offline demos on temporary copies, including simulated peer review."
           ],
-          tags: ["69 Tests", "GitHub Actions CI", "Regression", "E2E Demo"]
+          tags: ["unittest", "GitHub Actions CI", "Regression", "E2E Demo"]
         }
       },
       {
         pt: {
           title: "Engenharia de Contexto & IA Aplicada",
           items: [
-            "Redução de ~40% de tokens via poda dinâmica de contexto (Scene Spotlight + --strip-draft).",
+            "O modo direto oculta rascunhos e exibe termos ligados à cena.",
             "Guardrails determinísticos (Hard Gate) que impedem alucinações de IA de quebrar o código do jogo.",
-            "Auditoria cruzada (Red Team MQM) para eliminar viés de autopreferência em avaliação de LLMs."
+            "A auditoria MQM independente verifica cenas essenciais e registra achados por fala."
           ],
-          tags: ["Context Engineering", "LLM Guardrails", "MQM / ISO 17100", "Agentic Flows"]
+          tags: ["Context Engineering", "LLM Guardrails", "MQM", "Agentic Flows"]
         },
         en: {
           title: "Context Engineering & Applied AI",
           items: [
-            "~40% context token reduction through dynamic Scene Spotlight pruning and draft stripping.",
+            "Direct mode hides drafts and shows terminology relevant to the scene.",
             "Deterministic Hard Gate guardrails preventing LLM hallucinations from breaking game runtime code.",
-            "Cross-model Red Team MQM protocol eliminating self-preference bias in AI quality assurance."
+            "Independent MQM review tracks findings by line in pivotal scenes."
           ],
-          tags: ["Context Engineering", "LLM Guardrails", "MQM / ISO 17100", "Agentic Flows"]
+          tags: ["Context Engineering", "LLM Guardrails", "MQM", "Agentic Flows"]
         }
       },
       {

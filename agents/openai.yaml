@@ -1,0 +1,4 @@
+interface:
+  display_name: "Curadoria editorial de jogos"
+  short_description: "Revise cenas em PT-BR com o catálogo do Studio"
+  default_prompt: "Use $curadoria-editorial-game-localization para revisar a cena indicada, preservar os comandos do jogo e registrar as decisões no catálogo."

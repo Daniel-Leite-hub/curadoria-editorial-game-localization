@@ -12,6 +12,10 @@ dossie_cena_ativa.json
 auditoria_*.json
 lqa_pendentes.json
 roteiro_lqa.md
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+/work/
 
 # OS / Editor files
 .DS_Store

@@ -1,0 +1,10 @@
+{
+  "scene_id": "Tutorial",
+  "scene_version": "copie a versão emitida por prepare",
+  "physical_setting_and_action": "Uma instrutora explica como interromper o exercício.",
+  "turning_point": {"line_id": ["Tutorial", 2], "description": "A explicação passa da ação para sua consequência."},
+  "interlocution_map": [{"speaker": "Instrutora", "direct_addressee": "Aprendiz", "gender_and_number": "Uma pessoa por papel. O gênero do aprendiz permanece em aberto."}],
+  "character_arcs": {"Instrutora": {"entry_state": "Demonstra o comando.", "exit_state": "Confirma o efeito."}},
+  "register_and_intensity_profile": {"dominant_register": "Didático e coloquial.", "emotional_temperature": "Calma.", "anti_ennoblement_guardrails": "Usar verbos concretos e curtos."},
+  "ja_en_divergence_watch": []
+}

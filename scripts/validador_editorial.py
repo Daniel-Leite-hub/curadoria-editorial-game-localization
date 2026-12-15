@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-validador_editorial.py (v6.0.0)
+validador_editorial.py (v7.2.0)
 Utilitário de linha de comando e biblioteca reutilizável para validação determinística
 (Hard Gate técnico + Soft Gate de higiene editorial, sociolinguística, prosódia, CPS e
 aderência ao dossiê/glossário) em projetos de tradução e curadoria editorial direta em
@@ -39,7 +39,7 @@ from collections import Counter
 from functools import lru_cache
 from typing import Tuple, List, Dict, Any, Optional, Iterable, Set
 
-VERSION = "6.0.0"
+VERSION = "7.2.0"
 
 # ============================================================================
 # 0. UTILITÁRIOS COMPARTILHADOS E MORFOLOGIA (importados pelo gerenciador_spotlight)
@@ -315,6 +315,7 @@ class ValidationConfig:
     permitir_linguagem_neutra: bool = False
     disallow_chars: str = ""
     ignorar_tags_controle: Tuple[str, ...] = ()
+    permitir_rubricas_acessiveis: bool = False
 
 
 def _obter_bundle(modo: Optional[str] = None) -> _RegexBundle:
@@ -823,7 +824,7 @@ def validar_hard_gate(
 
     # 3. Rubricas teatrais proibidas (Critério 4)
     match_rubrica = FORBIDDEN_STAGE_DIRECTIONS_REGEX.search(traduzido)
-    if match_rubrica:
+    if match_rubrica and not (config and config.permitir_rubricas_acessiveis):
         erros.append(
             f"Rubrica teatral proibida pelo Critério 4 detectada: '{match_rubrica.group(0).strip()}'. "
             "Use emissão vocal natural ('Haa...', 'Uff...', 'Hehe')."
@@ -1301,7 +1302,10 @@ def carregar_linhas_por_ids_sqlite(
             sql = f"SELECT * FROM {table} WHERE {id_col} IN ({marcadores})"
             for row in conn.execute(sql, fatia).fetchall():
                 d = dict(row)
-                resultado[str(d.get(id_col))] = d
+                key = str(d[id_col])
+                if key in resultado:
+                    raise ValueError(f"ID ambíguo {key!r}. Use uma chave estrutural em curadoria.py.")
+                resultado[key] = d
     finally:
         conn.close()
     return resultado
@@ -1392,9 +1396,8 @@ def carregar_itens_json(
         item_id = item.get("id", idx)
         linha_db = db_lookup.get(str(item_id)) if db_lookup is not None else None
 
-        orig = primeiro_texto(item, chaves_orig)
-        if orig is None and linha_db is not None:
-            orig = primeiro_texto(linha_db, (original_col,))
+        orig = (primeiro_texto(linha_db, (original_col,)) if linha_db is not None
+                else primeiro_texto(item, chaves_orig))
 
         trad = primeiro_texto(item, chaves_trad)
         acao = str(item.get("action", "")).lower()
