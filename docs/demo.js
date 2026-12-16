@@ -343,7 +343,7 @@ function localize() {
   $("langToggle").setAttribute("aria-label", t("Switch to English", "Mudar para português"));
   $("prev").setAttribute("aria-label", t("Fala anterior", "Previous line"));
   $("next").setAttribute("aria-label", t("Próxima fala", "Next line"));
-  $("guide").href = "https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization" + t("#readme", "/blob/main/README.en.md#install-in-codex");
+  $("guide").href = "https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization" + t("#instalar-no-codex", "/blob/main/README.en.md#install-in-codex");
   stages.forEach(([pt, en, notePt, noteEn, command], index) => {
     let panel = $("pipeGrid").children[index];
     if (!panel) {

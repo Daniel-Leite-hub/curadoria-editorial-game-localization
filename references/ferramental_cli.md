@@ -27,10 +27,24 @@
 | Fechamento do bloco | `--db catalogo.sqlite --scene-col scene_id --scene-id SCN_01 --dossier dossie_cena_ativa.json --lint --require-full-stamp --expansion-ref-col text_en` |
 | JSON autônomo | `--json lote.json --original-key original --traducao-key approved_text --lint` |
 
-**Flags compartilhadas (`validador_editorial.py` / `apply-subbatch` / `mqm-report` / `resolve-lqa`):**
-`--strict-terms`, `--duration-col`, `--duration-unit auto|ms|s`, `--max-cps 17.0`, `--max-line-chars`, `--var-char-estimate 8`, `--disallow-chars`, `--ascii-punctuation`, `--ignore-newlines`, `--allow-var-articles-for <tokens>`, `--allow-control-reorder`, `--bracket-tags all|heuristic`, `--ui-mode`, `--allow-neutral-language`, `--max-validated-rate 0.6`, `--expansion-alert 1.6`, `--report-json`.
+### Opções de validação por comando
 
-## 3. Suíte de Testes (69 testes)
+Cada linha indica quais comandos aceitam o grupo de opções. Consulte `--help` no comando escolhido para ver os valores permitidos.
+
+| Disponível em | Opções |
+| --- | --- |
+| `validador_editorial.py`, `apply-subbatch`, `mqm-report` e `resolve-lqa` | `--ignore-newlines`, `--allow-var-articles-for`, `--allow-control-reorder`, `--bracket-tags`, `--ui-mode`, `--allow-neutral-language` |
+| `validador_editorial.py`, `apply-subbatch` e `resolve-lqa` | `--max-line-chars`, `--disallow-chars`, `--ascii-punctuation` |
+| `validador_editorial.py` e `apply-subbatch` | `--strict-terms`, `--var-char-estimate` |
+| `validador_editorial.py` | `--duration-col`, `--duration-unit`, `--max-cps`, `--max-validated-rate`, `--expansion-alert`, `--report-json` |
+
+## 3. Testes de regressão
+
+A versão 7.2.0 reúne **116 testes**. O primeiro comando executa os 72 da CLI clássica. O segundo descobre a suíte completa, incluindo esses mesmos 72.
+
 ```powershell
 python -B scripts/tests/test_curadoria.py -v
+python -B -m unittest discover -s scripts/tests -v
 ```
+
+Sem o Studio local e uma cópia de ensaio compatível, a suíte executa 113 testes e pula as [três integrações opcionais](../scripts/tests/test_studio_artonelico.py). Consulte a [configuração do Studio](operacao.md) para incluí-las.

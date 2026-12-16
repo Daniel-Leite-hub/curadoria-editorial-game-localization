@@ -9,13 +9,28 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases/download/v7.2.0/curadoria-editorial-game-localization-v7.2.0.zip">Baixar a skill v7.2.0</a></strong> &nbsp;·&nbsp;
-  <strong><a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/">Testar no navegador</a></strong><br>
-  <a href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases/tag/v7.2.0">Notas da versão</a> &nbsp;·&nbsp;
+  <strong><a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/">Abrir a demonstração interativa</a></strong> &nbsp;·&nbsp;
+  <a href="#os-116-testes">116 testes</a> &nbsp;·&nbsp;
   <a href="README.en.md" lang="en">English</a>
 </p>
 
 **Traduza e revise cenas de jogos sem perder a voz dos personagens.** A skill reúne as falas, o glossário e o que cada personagem já sabe. O Codex coordena a revisão cruzada. A ferramenta em Python confere os comandos do jogo e salva propostas no SQLite sem substituir o texto aprovado.
+
+**Novidades da v7.2.0** · [Um subagente por bloco](references/blocos.md) · [Auditoria MQM independente](references/red_team.md) · [Histórico por ocorrência](references/operacao.md)
+
+## Experimente no navegador
+
+A [demonstração interativa](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/) abre em português e também tem uma [versão em inglês](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/?lang=en). Troque o idioma durante a revisão sem perder as escolhas nem o texto em edição. A simulação usa dados fictícios, roda no navegador e não altera o catálogo.
+
+| O que experimentar | O que observar |
+| --- | --- |
+| [Revisar dois blocos](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#review) | Escolha Ana para revisar o próprio bloco. A simulação recusa a autorrevisão. Escolha Beto, grave como agente principal e inverta os papéis no segundo bloco. |
+| [Repetir um lote e auditar a cena](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#review) | Após gravar, use **Repetir último lote**. A contagem permanece a mesma. A reviravolta exige uma auditoria MQM independente para concluir a rodada. |
+| [Testar o validador](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#playground) | Selecione **Corrigido** e depois **Quebrar itálico**. Verifique o efeito sobre os cinco controles. Experimente também remover a cor ou inserir `seu {weapon}`. |
+| [Comparar as seis falas](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#compare) | Selecione os IDs 101 a 106 para ver japonês, inglês, rascunho, proposta e justificativa. As setas da cena percorrem as mesmas falas. |
+
+> **Resultado da rodada** · 5 propostas · 1 pendência visual · 0 novas aprovações<br>
+> As seis falas têm uma decisão. A fala 106 ainda exige uma conferência no jogo.
 
 ## Uma emboscada em seis falas
 
@@ -33,24 +48,21 @@ Na [cena de exemplo](demo/scene_brief_demo.json), o japonês orienta o sentido e
 
 A fala 106 fica pendente até que alguém confira se a cena dá pistas visuais sobre o gênero do guarda. [Veja as seis decisões e suas justificativas](demo/sublote_aprovado_demo.json).
 
-## Experimentar sem um jogo
+## Execute a demonstração com SQLite
 
-Na pasta da skill ou na raiz do repositório, use **Python 3.10 ou superior**. A demonstração roda offline com a biblioteca padrão, em uma cópia temporária do catálogo fictício.
+Na raiz do projeto, com **Python 3.10 ou superior**, execute o comando abaixo. O [roteiro local](demo/run_review.py) simula os autores e o auditor, usa a CLI real e confere os recibos em uma cópia temporária do catálogo fictício. Funciona offline com a biblioteca padrão.
 
 ```bash
 python -B demo/run_review.py
 ```
 
-A [demonstração](demo/run_review.py) simula dois autores. Ana escreve o primeiro bloco e Beto o revisa. No segundo, eles trocam de papel. O programa recusa a autorrevisão, repete a gravação sem duplicar o histórico e exige uma auditoria independente antes de fechar a cena.
-
-> **Resultado das 6 falas**<br>
-> 5 propostas · 1 pendência visual · 0 novas aprovações
-
 ## Instalar no Codex
 
-1. Baixe o [ZIP da versão 7.2.0](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases/download/v7.2.0/curadoria-editorial-game-localization-v7.2.0.zip). O [SHA-256 publicado](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases/download/v7.2.0/curadoria-editorial-game-localization-v7.2.0.zip.sha256) permite conferir o download.
-2. Se estiver atualizando, guarde a pasta anterior fora do diretório de skills. Extraia o ZIP em `$HOME/.codex/skills/` ou em `$CODEX_HOME/skills/` se você personalizou o caminho.
-3. O ZIP já contém a pasta da skill. Confira se o arquivo ficou em `skills/curadoria-editorial-game-localization/SKILL.md` e abra uma nova sessão do Codex.
+O pacote para instalação está temporariamente indisponível para download. Se você já tem uma cópia da skill, siga estes passos.
+
+1. Se estiver atualizando, guarde a pasta anterior fora do diretório de skills.
+2. Coloque a pasta `curadoria-editorial-game-localization` em `$HOME/.codex/skills/` ou em `$CODEX_HOME/skills/` se você personalizou o caminho.
+3. Confira se o arquivo ficou em `skills/curadoria-editorial-game-localization/SKILL.md` e abra uma nova sessão do Codex.
 
 **Experimente este pedido**
 
@@ -89,26 +101,32 @@ No fluxo por perfil, aprovar exige a ação `approve`, a opção `--approve` e a
 
 O [perfil genérico](profiles/entries.json) identifica uma fala pelo par `scene_id` e `id`. Isso permite tratar o mesmo número de fala em cenas diferentes. O histórico registra a versão das fontes para sinalizar alterações posteriores.
 
-Em ambientes com as skills complementares, `$traducao-jogos-ptbr` orienta a preparação do projeto e `$ptbr-translation-studio` cuida da extração, da reconstrução e da conferência do texto exportado. A curadoria trabalha sobre o catálogo compartilhado. As duas skills são opcionais e ficam fora deste ZIP.
+Em ambientes com as skills complementares, `$traducao-jogos-ptbr` orienta a preparação do projeto e `$ptbr-translation-studio` cuida da extração, da reconstrução e da conferência do texto exportado. A curadoria trabalha sobre o catálogo compartilhado. As duas skills são opcionais e instaladas separadamente.
 
 O [perfil de Ar tonelico](profiles/artonelico.json) depende de um Studio local compatível. O pacote de demonstração contém apenas dados fictícios.
 
 </details>
 
-<details>
-<summary><strong>Executar os testes e a demonstração clássica</strong></summary>
+## Os 116 testes
+
+**Os 116 testes passaram localmente na versão 7.2.0.** O [GitHub Actions](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml) executa a suíte e as duas demonstrações em Python 3.10, 3.12 e 3.13. Em cada versão, 113 testes passam e os 3 que dependem do Studio local ficam de fora.
+
+| Cobertura | Testes |
+| --- | ---: |
+| [CLI clássica e validação editorial](scripts/tests/test_curadoria.py) | 72 |
+| [Perfis, catálogo e fluxo do Codex](scripts/tests/test_codex.py) | 18 |
+| [Blocos e revisão cruzada](scripts/tests/test_blocos.py) | 14 |
+| [Regras de continuidade e qualidade](scripts/tests/test_regras.py) | 9 |
+| [Integração com o Studio de Ar tonelico](scripts/tests/test_studio_artonelico.py) | 3 |
 
 ```bash
 python -B scripts/curadoria.py --version
 python -B -m unittest discover -s scripts/tests -v
+python -B demo/run_review.py
 python -B demo/run_demo.py
 ```
 
-A [demonstração clássica](demo/run_demo.py) introduz erros de propósito para mostrar como a validação detecta uma tag ausente e o possessivo antes de uma variável. Depois, aplica o lote corrigido em uma cópia temporária e exporta a pendência visual.
-
-O [GitHub Actions](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml) executa as duas demonstrações e a suíte em Python 3.10, 3.12 e 3.13. Os [três testes de integração](scripts/tests/test_studio_artonelico.py) exigem o Studio local e uma cópia de ensaio do catálogo.
-
-</details>
+Para incluir as três [integrações opcionais](references/operacao.md), aponte `CURADORIA_ARTONELICO_CATALOGO` para uma cópia de ensaio compatível e `CURADORIA_ARTONELICO_STUDIO` para a pasta confiável do Studio. A [demonstração clássica](demo/run_demo.py) introduz erros de propósito, aplica o lote corrigido na cópia e exporta a pendência visual.
 
 ## Documentação
 

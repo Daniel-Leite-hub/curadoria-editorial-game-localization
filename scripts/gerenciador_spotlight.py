@@ -2279,7 +2279,7 @@ def main():
     p_ext.add_argument("--choice-links-col", default=None,
                        help="Coluna com IDs de destino de escolhas (puxa reações não contíguas para branch_context_readonly)")
     p_ext.add_argument("--strip-draft", dest="strip_draft", action="store_true", default=True,
-                       help="Padrão na v6.0.0: omite rascunhos não aprovados para tradução direta a partir da Díade JA+EN")
+                       help="Oculta por padrão os rascunhos sem aprovação para tradução direta a partir das fontes JA e EN")
     p_ext.add_argument("--keep-draft", dest="strip_draft", action="store_false",
                        help="Mantém textos de rascunho não aprovados no dossiê (apenas para auditoria legada)")
     p_ext.add_argument("--pretty", action="store_true",

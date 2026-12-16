@@ -16,7 +16,7 @@ Ver exemplo completo em [`examples/scene_brief_exemplo.json`](../examples/scene_
 - `interlocution_map`: `[{"speaker": "...", "direct_addressee": "...", "overhearers": [...], "gender_and_number": "..."}]`;
 - `character_arcs`: `{"<char_id>": {"entry_state": "...", "exit_state": "..."}}`;
 - `register_and_intensity_profile`: `{"dominant_register": "...", "emotional_temperature": "...", "anti_ennoblement_guardrails": "..."}`;
-- `ja_en_divergence_watch` (recomendado na `v6.0.0`): `[{"line_id": 102, "ja_nuance": "...", "en_divergence": "...", "pt_strategy": "..."}]`;
+- `ja_en_divergence_watch` registra as diferenças entre as fontes. Exemplo sugerido para a CLI clássica — `[{"line_id": 102, "ja_nuance": "...", "en_divergence": "...", "pt_strategy": "..."}]`.
 - `special_elements` (`list[string]`, opcional).
 
 ## 3. `sublote_NN.json` (2ª Passagem, 35–50 falas — entrada de `apply-subbatch`)

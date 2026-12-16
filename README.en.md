@@ -9,15 +9,14 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases/download/v7.2.0/curadoria-editorial-game-localization-v7.2.0.zip">Download the v7.2.0 skill</a></strong> &nbsp;·&nbsp;
-  <strong><a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/?lang=en">Try the live demo</a></strong><br>
-  <a href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases/tag/v7.2.0">Release notes</a> &nbsp;·&nbsp;
+  <strong><a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/?lang=en">Try the interactive demo</a></strong> &nbsp;·&nbsp;
+  <a href="#how-the-116-tests-run">116 tests</a> &nbsp;·&nbsp;
   <a href="README.md" lang="pt-BR">Português (BR)</a>
 </p>
 
 **Translate game dialogue into Brazilian Portuguese without losing the character’s voice.** This Codex skill brings together the scene, the glossary and what each character knows at that point in the story. Codex coordinates peer review. The Python tools check engine commands and save proposals in SQLite while keeping approved lines available for export.
 
-**New in v7.2.0** &nbsp; [One author per block](references/blocos.md) · [Independent MQM review](references/red_team.md) · [116 tests](#how-the-116-tests-run)
+**New in v7.2.0** &nbsp; [One author per block](references/blocos.md) · [Independent MQM review](references/red_team.md) · [Per-line history](references/operacao.md)
 
 ## An ambush in six lines
 
@@ -39,7 +38,7 @@ Line 106 stays open until someone checks the scene for visual clues about the gu
 
 [Open the interactive demo in English](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/?lang=en#review) to choose reviewers, retry a batch and see what still needs an in-game check. This browser simulation keeps your edits on the page.
 
-To run the actual CLI, use **Python 3.10 or later** from the repository root or the extracted skill directory. The demo uses the standard library and a temporary copy of the fictional SQLite catalog. It runs offline.
+To run the actual CLI, use **Python 3.10 or later** from the repository root or your local skill directory. The demo uses the standard library and a temporary copy of the fictional SQLite catalog. It runs offline.
 
 ```bash
 python -B demo/run_review.py
@@ -52,9 +51,11 @@ The [script](demo/run_review.py) simulates two authors. Ana writes the first blo
 
 ## Install in Codex
 
-1. Download the [v7.2.0 ZIP](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases/download/v7.2.0/curadoria-editorial-game-localization-v7.2.0.zip). Use the [published SHA-256 checksum](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/releases/download/v7.2.0/curadoria-editorial-game-localization-v7.2.0.zip.sha256) to verify it.
-2. If you are updating, back up the previous folder outside the skills directory. Extract the ZIP into `$HOME/.codex/skills/` or `$CODEX_HOME/skills/` if you use a custom location.
-3. The ZIP already includes the skill folder. Check that the path ends in `skills/curadoria-editorial-game-localization/SKILL.md` and start a new Codex session.
+The installation package is temporarily unavailable for download. If you already have a copy of the skill, follow these steps.
+
+1. If you are updating, back up the previous folder outside the skills directory.
+2. Place the `curadoria-editorial-game-localization` folder in `$HOME/.codex/skills/` or `$CODEX_HOME/skills/` if you use a custom location.
+3. Check that the path ends in `skills/curadoria-editorial-game-localization/SKILL.md` and start a new Codex session.
 
 **Try this prompt**
 
@@ -91,7 +92,7 @@ The profile-based CLI requires an authorized `approve` action and the `--approve
 
 A profile can protect literal engine controls such as `@i` and `@/i` while allowing the text between them to change. Configure glyph limits and reading speed for the game. The process report flags repetition and changes in length for editorial review.
 
-If available, `$traducao-jogos-ptbr` helps set up the project and `$ptbr-translation-studio` handles extraction, rebuilding and export checks. Both skills are optional and separate from this ZIP. The [Ar tonelico adapter](profiles/artonelico.json) requires a compatible local Studio. The demo ships with fictional data.
+If available, `$traducao-jogos-ptbr` helps set up the project and `$ptbr-translation-studio` handles extraction, rebuilding and export checks. Both skills are optional and installed separately. The [Ar tonelico adapter](profiles/artonelico.json) requires a compatible local Studio. The demo ships with fictional data.
 
 </details>
 
