@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gerenciador_spotlight.py (v7.2.0)
+gerenciador_spotlight.py (v7.4.0)
 Utilitário determinístico para operação da Arquitetura Escalável do Glossário Vivo
 (Glossário Mestre + Scene Spotlight com Inline Pinning e Poda Contextual de Matriz),
 Tradução Autoral Direta em Díade (JA Soberano + EN Estrutural -> PT-BR, sem rascunho prévio),
@@ -1687,6 +1687,7 @@ MQM_ALLOWED_CATEGORIES: Set[str] = {
 def validar_scene_brief(
     brief: Any,
     expected_scene_id: Optional[str] = None,
+    *, allow_incidental: bool = False,
 ) -> Tuple[bool, List[str]]:
     """Valida a evidência material da 1ª Passagem (scene_brief.json)."""
     erros: List[str] = []
@@ -1723,6 +1724,9 @@ def validar_scene_brief(
     arcos = brief.get("character_arcs")
     if isinstance(arcos, dict):
         for char_k, arco in arcos.items():
+            if (allow_incidental and isinstance(arco, dict) and isinstance(arco.get("incidental_reason"), str)
+                    and arco["incidental_reason"].strip()):
+                continue
             if not isinstance(arco, dict) or not str(arco.get("entry_state") or "").strip() or not str(arco.get("exit_state") or "").strip():
                 erros.append(f"character_arcs['{char_k}'] exige 'entry_state' e 'exit_state'.")
     elif arcos is not None:
@@ -1791,10 +1795,11 @@ def avaliar_parecer_mqm(
 
     curator_model = str(parecer.get("curator_model") or "").strip().lower()
     auditor_model = str(parecer.get("auditor_model") or "").strip().lower()
-    if parecer.get("review_type") != "human" and (not auditor_model or auditor_model in ("inherit", "self")
+    if parecer.get("review_type") != "human" and (curator_model in ("", "?", "unknown", "inherit", "self", "desconhecido", "indisponível")
+            or auditor_model in ("", "?", "unknown", "inherit", "self", "desconhecido", "indisponível")
             or (curator_model and curator_model == auditor_model)):
         avisos.append(
-            "[VIÉS DE AUTOPREFERÊNCIA] O Red Team usou o mesmo modelo do curador ou 'inherit' "
+            "[VIÉS DE AUTOPREFERÊNCIA] Diversidade de modelos não comprovada "
             f"(curator={curator_model or '?'}, auditor={auditor_model or '?'}). LLMs reconhecem e favorecem "
             "as próprias gerações (Panickssery et al., NeurIPS 2024). Quando autorizado pelo usuário, "
             "despache o Red Team em modelo/família distinta."

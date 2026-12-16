@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Curadoria editorial de jogos em PT-BR · v7.2.0</title>
-  <meta name="description" content="Experimente a curadoria de seis falas em PT-BR com revisão cruzada, controle de variáveis e auditoria MQM. Skill para Codex v7.2.0 com 116 testes.">
-  <meta property="og:title" content="Curadoria editorial de jogos em PT-BR · v7.2.0">
-  <meta property="og:description" content="Dois autores, seis falas e uma reviravolta. Experimente a revisão cruzada e a auditoria MQM. 116 testes locais.">
-  <meta property="og:image" content="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/assets/preview-v7.2.0.png">
-  <meta property="og:image:alt" content="Curadoria editorial de jogos em PT-BR. Versão 7.2.0 com 116 testes locais.">
+  <title>Curadoria editorial de jogos em PT-BR · v7.4.0</title>
+  <meta name="description" content="Experimente a curadoria de seis falas em PT-BR com revisão cruzada, controle de variáveis e auditoria MQM. Skill para Codex v7.4.0 com 138 testes.">
+  <meta property="og:title" content="Curadoria editorial de jogos em PT-BR · v7.4.0">
+  <meta property="og:description" content="Dois autores, seis falas e uma reviravolta. Experimente a revisão cruzada e a auditoria MQM. 138 testes locais.">
+  <meta property="og:image" content="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/assets/preview-v7.4.0.png">
+  <meta property="og:image:alt" content="Curadoria editorial de jogos em PT-BR. Versão 7.4.0 com 138 testes locais.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" hreflang="pt-BR" href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/">
@@ -42,7 +42,7 @@
   <main id="top" class="wrap">
     <section class="hero">
       <div>
-        <div class="kicker"><span data-en="Codex skill">Skill para Codex</span> · v7.2.0</div>
+        <div class="kicker"><span data-en="Codex skill">Skill para Codex</span> · v7.4.0</div>
         <h1><span data-en="Game localization">Curadoria editorial</span> <em data-en="into Brazilian Portuguese">de jogos em PT-BR</em></h1>
         <p data-en="A messenger has one breath left to name a traitor. Explore six lines of dialogue, choose who reviews each block and find out what it takes to close the scene.">O mensageiro revela o traidor no último fôlego. Explore seis falas, escolha quem revisa cada bloco e descubra quando a cena pode ser encerrada.</p>
         <div class="buttons">
@@ -65,7 +65,7 @@
     </section>
     <noscript>Ative o JavaScript para interagir com a cena. Enable JavaScript for the interactive walkthrough.</noscript>
     <div class="facts">
-      <a href="#skills" data-en="116 local tests ↘">116 testes locais ↘</a>
+      <a href="#skills" data-en="138 local tests ↘">138 testes locais ↘</a>
       <span>Python 3.10+ · SQLite</span>
       <a id="guide" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization#instalar-no-codex" data-en="Installation guide ↗">Guia de instalação ↗</a>
       <a href="#pipeline" data-en="Review workflow ↘">Etapas da curadoria ↘</a>
@@ -74,7 +74,7 @@
     <section id="review">
       <div class="kicker" data-en="01 / Two authors · One scene">01 / Dois autores · Uma cena</div>
       <h2 data-en="Who reviews each block?">Quem revisa cada bloco?</h2>
-      <p data-en="One subagent writes each block. A different author reviews it. Only the lead agent writes to SQLite. This browser simulation uses fictional data and saves nothing to a database.">Cada subagente escreve um bloco e revisa o de outro autor. Só o agente principal grava no SQLite. Esta simulação usa dados fictícios no navegador e não grava no banco.</p>
+      <p data-en="Preserve the full draft. A Portuguese reader checks its rhythm before the other author reviews it. Only the lead writes to SQLite. This simulation runs in the browser with fictional data.">Preserve a redação completa. Um leitor de PT-BR confere o ritmo antes de outro autor revisar o bloco. Só o agente principal grava no SQLite. Esta simulação roda no navegador com dados fictícios.</p>
       <div class="panel">
         <ol id="steps">
           <li>B01 <span>101–103</span></li>
@@ -85,11 +85,15 @@
           <div>
             <h3 id="task"></h3>
             <p id="context"></p>
+            <p id="sample" class="sample" hidden></p>
             <div class="buttons" id="choices">
+              <button class="primary" id="seal" data-en="Preserve full draft">Preservar redação integral</button>
+              <button class="primary" id="oral" hidden data-en="Record read-aloud review">Registrar leitura oral</button>
+              <button class="primary" id="reading" hidden data-en="Record source reading">Registrar leitura das fontes</button>
               <button data-author="Ana">Ana</button>
               <button data-author="Beto">Beto</button>
               <button class="primary" id="save" hidden></button>
-              <button class="primary" id="audit" hidden data-en="Run independent audit">Simular auditoria independente</button>
+              <button class="primary" id="audit" hidden data-en="Finish MQM audit">Concluir auditoria MQM</button>
             </div>
             <p role="status" id="feedback"></p>
           </div>
@@ -160,12 +164,12 @@
 
     <section id="skills">
       <div class="kicker" data-en="05 / Release checks">05 / Verificação da versão</div>
-      <h2 data-en="116 tests passed locally">116 testes passaram localmente</h2>
-      <p data-en="Version 7.2.0 passed all 116 tests, including three Studio integrations on isolated catalog copies. GitHub Actions runs 113 tests and skips those three on each Python version (3.10, 3.12 and 3.13).">A versão 7.2.0 passou nos 116 testes, incluindo três integrações com o Studio em cópias isoladas do catálogo. O GitHub Actions executa 113 testes e pula esses três em cada versão do Python (3.10, 3.12 e 3.13).</p>
+      <h2 data-en="138 tests passed locally">138 testes passaram localmente</h2>
+      <p data-en="Version 7.4.0 passed all 138 tests, including three Studio integrations on isolated catalog copies. GitHub Actions runs 135 tests and skips those three on each Python version (3.10, 3.12 and 3.13).">A versão 7.4.0 passou nos 138 testes, incluindo três integrações com o Studio em cópias isoladas do catálogo. O GitHub Actions executa 135 testes e pula esses três em cada versão do Python (3.10, 3.12 e 3.13).</p>
       <pre><code>python -B -m unittest discover -s scripts/tests -v
 python -B demo/run_review.py
 python -B demo/run_demo.py</code></pre>
-      <p class="note" data-en="Both offline demos use only the Python standard library. The classic demo tests intentional errors on a temporary copy. The review demo adds two authors, retries and an independent MQM check.">As duas demonstrações offline usam apenas a biblioteca padrão do Python. A clássica testa erros intencionais numa cópia temporária. A de revisão acrescenta dois autores, repetição de lotes e auditoria MQM independente.</p>
+      <p class="note" data-en="Both offline demos use only the Python standard library. The classic demo tests intentional errors on a temporary copy. The review demo includes two authors, a read-aloud review, retries and a two-stage MQM audit.">As duas demonstrações offline usam apenas a biblioteca padrão do Python. A clássica testa erros intencionais numa cópia temporária. A de revisão inclui dois autores, leitura oral, repetição de lotes e auditoria MQM em duas etapas.</p>
       <div class="buttons">
         <a class="primary" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml" data-en="View test runs ↗">Ver execuções ↗</a>
         <a class="outline" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/blob/main/references/operacao.md" data-en="SQLite profiles and Studio setup ↗">Perfis SQLite e configuração do Studio ↗</a>

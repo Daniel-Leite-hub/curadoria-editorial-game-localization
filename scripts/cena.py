@@ -6,6 +6,8 @@ import json
 import math
 import re
 
+from qualidade import continuity, validate_reading
+import revisao
 from catalogo import digest, pack, require, table_exists
 from gerenciador_spotlight import (DEFAULT_MASTER_GLOSSARY, handoff_valido, anotar_pins_por_linha,
                               detectar_conflitos_canonicos, extrair_exemplos_de_voz,
@@ -100,11 +102,15 @@ def prepare(cat, scene, mode="direct", context=None):
     glossary = memory(cat)
     entries = [projected(cat, r, mode, history.get(pack(cat.ref(r)))) for r in rows]
     context = context or {}
-    require(isinstance(context, dict) and not (set(context) - {"lead_in", "lead_out", "branches", "evidence"}),
+    require(isinstance(context, dict) and not (set(context) - {"lead_in", "lead_out", "branches", "evidence", "integral", "continuity", "review_protocol", "voice_bank"}),
             "Contexto precisa de lead_in, lead_out ou branches com chaves estruturais.")
     if any(context.get(k) for k in ("lead_in","lead_out","branches")):
         require(isinstance(context.get("evidence"), str) and context["evidence"].strip(),
                 "Informe como o contexto externo foi confirmado.")
+    require(context.get("review_protocol") in (None, revisao.PROTOCOL), "Protocolo editorial desconhecido.")
+    axis = context.get("integral")
+    require(axis in (None, "dialogue", "ui"), "Eixo de leitura integral inválido.")
+    require("continuity" not in context or axis == "dialogue", "A passagem requer uma cena narrativa integral.")
     edges = []
     branch_keys = list(context.get("branches", []))
     if "links" in cat.fields:
@@ -140,7 +146,7 @@ def prepare(cat, scene, mode="direct", context=None):
     samples = []
     target_refs = {pack(cat.ref(r)) for r in rows}
     for r in all_context:
-        if pack(cat.ref(r)) not in target_refs and cat.approved(r):
+        if not axis and pack(cat.ref(r)) not in target_refs and cat.approved(r):
             samples.append(dict(projected(cat, r, "direct"), curation_status="approved",
                                 approved_text=cat.value(r, "approved")))
     spotlight["voice_exemplars"] = extrair_exemplos_de_voz(spotlight["active_cast"], samples)
@@ -151,9 +157,37 @@ def prepare(cat, scene, mode="direct", context=None):
                 and h["text"] == cat.value(r,"approved") and h["source_hash"] == cat.source_hash(r)
                 and h["native_after"] == digest(cat.native_state(r))):
             tail.append({"id": cat.ref(r), "text": h["text"]})
+    anchor = {"rolling_translated_tail": tail[-10:], "last_scene_handoff": glossary.get("last_scene_handoff")}
+    if axis:
+        anchor = {"rolling_translated_tail": [], "last_scene_handoff": None}
+        if "continuity" in context:
+            anchor = continuity(cat, scene, context, entries)
+            handoff = anchor["last_scene_handoff"]
+            spotlight["last_scene_handoff"] = handoff
+            spotlight["story_state"] = {"chapter_synopsis": handoff["synopsis"],
+                                        "active_plot_threads": handoff["threads"]}
+            spotlight["voice_cards"] = handoff["voices"]
+            for example in anchor["rolling_translated_tail"]:
+                name = example["speaker"] or "(sem identificação)"
+                spotlight["voice_exemplars"].setdefault(name, []).append(example)
+            for name, details in spotlight["active_cast"].items():
+                if name in handoff["voices"]:
+                    details["current_narrative_state"] = handoff["voices"][name]["state"]
+    if context.get("review_protocol"):
+        voices = revisao.voice_bank(cat, context.get("voice_bank", {"samples": []}), entries)
+        if "voice_bank" in context:
+            # Evite vazar candidatos de outros personagens ou um texto da própria ocorrência.
+            scoped = [sample for group in voices.values() for values in group.values() for sample in values]
+            context = dict(context, voice_bank={"samples": scoped})
+        spotlight["stable_voice_anchors"] = voices["validated"]
+        spotlight["voice_candidates"] = voices["candidates"]
+        spotlight["without_validated_anchors"] = sorted({e["speaker"] for e in entries if e["speaker"]}
+                                                        - set(voices["validated"]))
     # Vínculos de cena dependem de fontes e ordem. A proteção das edições é individual por ocorrência.
     version = digest([cat.binding, scene, mode, [[i["id"], i["source_hash"]] for i in entries],
                       [[i["source_hash"], i["expected"]] for i in borders], context, edges, digest(glossary)])
+    if axis:
+        version = digest([version, anchor])
     previous = None
     if table_exists(cat.conn, "ce_batches"):
         previous = cat.conn.execute("SELECT id FROM ce_batches WHERE project=? ORDER BY rowid DESC LIMIT 1",
@@ -163,7 +197,7 @@ def prepare(cat, scene, mode="direct", context=None):
             "scene_version": version, "glossary_version": digest(glossary), "mode": mode,
             "languages": cat.profile["languages"], "context_spec": context, "choice_links": edges,
             "block_entries": entries, **groups, "scene_spotlight": spotlight,
-            "recency_anchor": {"rolling_translated_tail": tail[-10:], "last_scene_handoff": glossary.get("last_scene_handoff")}}, rows
+            "recency_anchor": anchor}, rows
 
 
 def verify_dossier(cat, dossier):
@@ -171,6 +205,13 @@ def verify_dossier(cat, dossier):
             "Dossiê de outro catálogo, perfil ou versão.")
     fresh, rows = prepare(cat, dossier["scene_id"], dossier["mode"], dossier.get("context_spec"))
     require(dossier.get("scene_version") == fresh["scene_version"], "Fontes, contexto ou glossário mudaram. Reconcilie o dossiê.")
+    if fresh["context_spec"].get("integral"):
+        for field in ("recency_anchor", "scene_spotlight", "lead_in_readonly", "lead_out_readonly",
+                      "branch_context_readonly", "choice_links"):
+            require(dossier.get(field) == fresh[field], f"Contexto alterado em {field}. Prepare novamente.")
+    if fresh["context_spec"].get("review_protocol"):
+        for key in ("stable_voice_anchors", "voice_candidates", "without_validated_anchors"):
+            require(dossier["scene_spotlight"].get(key) == fresh["scene_spotlight"][key], "Referências de voz alteradas.")
     return fresh, rows
 
 
@@ -186,7 +227,8 @@ def validate_brief(brief, dossier):
     if brief.get("axis") == "ui":
         require(isinstance(brief.get("purpose"), str) and brief["purpose"].strip(), "Descreva a função da UI.")
     else:
-        ok, errors = validar_scene_brief(brief, dossier["scene_id"])
+        ok, errors = validar_scene_brief(brief, dossier["scene_id"],
+                                         allow_incidental=bool(dossier.get("context_spec", {}).get("integral")))
         require(ok, " ".join(errors))
         require(pack(brief["turning_point"]["line_id"]) in refs, "Virada dramática fora da cena.")
     watch = brief.get("ja_en_divergence_watch")
@@ -195,9 +237,11 @@ def validate_brief(brief, dossier):
         require(isinstance(item, dict) and pack(item.get("line_id")) in refs and
                 all(isinstance(item.get(k), str) and item[k].strip() for k in ("ja_nuance","en_divergence","pt_strategy")),
                 "Divergência precisa de uma ocorrência da cena, leituras das fontes e estratégia PT-BR.")
+    if dossier.get("context_spec", {}).get("integral"):
+        validate_reading(brief, dossier)
 
 
-def check_text(cat, row, text, glossary, index=None):
+def check_text(cat, row, text, glossary, index=None, *, defer_fit=False):
     require(isinstance(text, str) and text.strip(), "Informe texto PT-BR.")
     require(str(cat.value(row, "primary") or "").strip(), "Linha sem fonte editorial. Registre pending_source.")
     runtime = cat.value(row, "runtime")
@@ -244,6 +288,6 @@ def check_text(cat, row, text, glossary, index=None):
                                         max_cps=rules.get("max_cps"))
     if cat.adapter == "artonelico" and size > row["original_bytes"]:
         warnings.append(f"Texto com {size} bytes para {row['original_bytes']} originais. Confira a capacidade na reconstrução.")
-    if rules.get("strict_cps") and any("[CPS]" in warning for warning in warnings):
+    if not defer_fit and rules.get("strict_cps") and any("[CPS]" in warning for warning in warnings):
         raise ValueError(" ".join(w for w in warnings if "[CPS]" in w))
     return [*terms, *warnings]

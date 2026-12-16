@@ -113,6 +113,9 @@ section > p { max-width: 80ch }
 #feedback, #reason { color: var(--mint); margin-top: 16px }
 #feedback.error, .error { color: var(--red) }
 .receipt { border-radius: 10px; background: var(--night); padding: 16px 20px }
+#sample { border-left: 3px solid var(--mint); padding: 2px 0 2px 14px; margin-block: 14px; color: inherit; white-space: pre-line; overflow-wrap: anywhere }
+#choices { flex-wrap: wrap }
+#choices button { white-space: normal; text-align: left; max-width: 100% }
 .row h3 { margin: 0 }
 .link { background: transparent; border: 0; padding: 0; color: var(--muted); font-size: .86rem }
 #receipts p { padding: 7px 0; border-bottom: 1px solid var(--edge); font-size: .93rem }

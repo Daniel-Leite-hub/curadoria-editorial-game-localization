@@ -40,11 +40,11 @@ Cada linha indica quais comandos aceitam o grupo de opções. Consulte `--help` 
 
 ## 3. Testes de regressão
 
-A versão 7.2.0 reúne **116 testes**. O primeiro comando executa os 72 da CLI clássica. O segundo descobre a suíte completa, incluindo esses mesmos 72.
+A versão 7.4.0 reúne **138 testes**. O primeiro comando executa os 72 da CLI clássica. O segundo descobre a suíte completa, incluindo esses mesmos 72.
 
 ```powershell
 python -B scripts/tests/test_curadoria.py -v
 python -B -m unittest discover -s scripts/tests -v
 ```
 
-Sem o Studio local e uma cópia de ensaio compatível, a suíte executa 113 testes e pula as [três integrações opcionais](../scripts/tests/test_studio_artonelico.py). Consulte a [configuração do Studio](operacao.md) para incluí-las.
+Sem o Studio local e uma cópia de ensaio compatível, a suíte executa 135 testes e pula as [três integrações opcionais](../scripts/tests/test_studio_artonelico.py). Consulte a [configuração do Studio](operacao.md) para incluí-las.

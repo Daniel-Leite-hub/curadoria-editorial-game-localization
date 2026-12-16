@@ -1,15 +1,15 @@
 # Protocolo de Auditoria Adversarial "Red Team" (Diversidade de Modelo, Dupla Cegueira e MQM)
 
-> Referência da skill `curadoria-editorial-game-localization` (7.2.0). Leitura exclusiva do **Auditor Red Team** (junto com [`criterios_editoriais.md`](criterios_editoriais.md)) e do Orquestrador ao despachá-lo.
+> Referência da skill `curadoria-editorial-game-localization` (7.4.0). Leitura exclusiva do **Auditor Red Team** (junto com [`criterios_editoriais.md`](criterios_editoriais.md)) e do Orquestrador ao despachá-lo.
 
-Em cenas capitais, uma segunda leitura independente verifica fidelidade, voz e impacto das falhas. O auditor recebe a versão vigente sem conhecer as conclusões dos autores.
+Na rodada integral, uma segunda leitura independente verifica fidelidade, voz e impacto das falhas. Primeiro o auditor interpreta as fontes. Só então recebe a versão vigente sem conhecer as conclusões dos autores. Preserve a redação integral. Não peça cortes por estimativa de encaixe.
 
 ## 1. Gatilhos e Diversidade de Modelo
-- **Obrigatório** em cenas capitais (`climax`, `plot_twist`, `morte_chave`, `prologo`, `epilogo`), salvo dispensa do usuário, e **sob demanda** quando `validador_editorial.py` acusar anomalia de expansão ou *Context Rot* (compressão anômala na 2ª metade).
+- **Obrigatório** em todas as cenas do protocolo 7.4. Em rodadas legadas, obrigatório em cenas capitais (`climax`, `plot_twist`, `morte_chave`, `prologo`, `epilogo`), salvo dispensa do usuário, e **sob demanda** quando `validador_editorial.py` acusar anomalia de expansão ou *Context Rot* (compressão anômala na 2ª metade).
 - **Diversidade de Modelo:** LLMs favorecem as próprias gerações. Na Fase Macro, o Orquestrador confirma qual modelo distinto está autorizado para o Red Team em relação ao modelo curador (`curator_target_model`). Se usar modelo único/`inherit`, `mqm-report` emite alerta de autopreferência e o Orquestrador audita pessoalmente os trechos críticos.
 
 ## 2. Dupla Cegueira e Calibração Nula (*Anti-Hyper-Criticism*)
-- **Insumos Entregues ao Red Team:** (1) Díade `JA` (Soberano) + `EN` (Estrutural) e texto PT-BR gravado no banco; (2) `recency_anchor` e `scene_spotlight` do `dossie_cena_ativa.json` (`--max-line-chars`, `--max-cps`); (3) `references/red_team.md` e `references/criterios_editoriais.md`.
+- **Entregas em ordem.** Primeiro, somente as fontes. Após o registro da leitura cega, (1) fontes com PT-BR vigente, (2) `recency_anchor` e `scene_spotlight` do `dossie_cena_ativa.json` (`--max-line-chars`, `--max-cps`); (3) `references/red_team.md` e `references/criterios_editoriais.md`.
 - **Blindagem Dupla:** O Red Team **não recebe `editorial_notes`** e diagnostica a Díade `JA + EN` **antes** de ver o `scene_brief.json` do curador (se receber o brief ao final, é para auditar se o curador errou destinatário, *turning point* ou divergência `JA × EN`).
 - **Calibração Nula Obrigatória:** **Não invente defeitos para justificar o papel de auditor.** Se a cena estiver fiel ao `JA`, natural em PT-BR e sem desvios objetivos de P0 ou C1–C12, retorne `"issues": []` (com `praised_lines`). Proibido sugerir trocas subjetivas de sinônimos que esfriem a oralidade ou causem enobrecimento.
 - **Blindagem Canônica:** O Red Team não altera `mandatory_terms`/`_pins`, `mandatory_leitmotivs` ou `address_matrix`, e não grava diretamente no banco.
@@ -29,13 +29,13 @@ Em cenas capitais, uma segunda leitura independente verifica fidelidade, voz e i
 | `Fluency/Euphony-Echo` | 7 | Ecos próximos, cacófatos residuais e ritmo oral truncado |
 | `Terminology/Inconsistency` | 8, 11, 12 | Termo canônico (`_pins`), *leitmotiv* ou verbo mecânico divergente do glossário |
 | `Locale-Convention` | 6, 8 | Violação de `policies.honorifics`, meme fora de tom ou calão acima de `profanity_ceiling` |
-| `Design/Length-CPS` / `Markup/Tags` | 2, Técnico | Estouro de CPS (`17` cutscene / `14` combate / `13` infantil), glifo inválido ou tag |
+| `Design/Length-CPS` / `Markup/Tags` | 2, Técnico | Falha observada de leitura, glifo inválido ou tag. Estimativas vão para `export-fit` sem penalidade automática |
 
 ## 4. Registrar o parecer em um catálogo por perfil
 
-Use [a CLI 7.2](operacao.md) com o mesmo banco e perfil da rodada. O principal executa `mqm-input` e entrega ao auditor o pacote filtrado e os critérios. O auditor devolve `scene_id`, `review_hash`, `review_type`, `reviewer`, `evaluated_ids` e `issues`. Preserve as chaves completas. O principal confere `mqm-report` e registra o resultado com `--record`. A CLI valida as propostas contra a fonte técnica do banco e calcula a cobertura sobre todas as ocorrências elegíveis.
+Use [a CLI 7.4](operacao.md) com o mesmo banco e perfil da rodada. Escolha um auditor diferente do autor e do revisor cruzado. Entregue primeiro `mqm-input --sources-only`. Peça a leitura de modalidade, voz, destinatários, repetições, lacunas e riscos de revelação. Na rodada 7.4 registre a leitura inicial em `mqm-input --reading leitura_cega.json` antes da entrega do PT-BR. Inclua `reading_stamp` e `fidelity` conforme o [contrato de revisão](revisao.md). O auditor devolve `scene_id`, `review_hash`, `review_type`, `reviewer`, `evaluated_ids` e `issues`. No fluxo integral, inclua também `source_hash` e `source_reading`. A coordenação responde a cada achado e registra sua releitura quando a diversidade de modelos for incerta, conforme o [fluxo integral](integral.md). Preserve as chaves completas. O principal confere `mqm-report` e registra o resultado com `--record`. A CLI valida as propostas contra a fonte técnica do banco e calcula a cobertura sobre todas as ocorrências elegíveis.
 
-Só um parecer `independent` ou `human` com cobertura integral vigente atende à exigência de MQM. A resolução de um crítico requer reavaliação independente ou humana, ID da ocorrência, `issue_id` e justificativa. A dispensa explícita do usuário vale apenas para a conferência indicada e mantém críticos em aberto. A revisão entre autores ocorre antes da gravação e não substitui essa etapa.
+Só um parecer `independent` ou `human` com cobertura integral vigente atende à exigência de MQM. A resolução de um grave ou crítico requer reavaliação independente ou humana, ID da ocorrência, `issue_id` e justificativa. A dispensa explícita só se aplica à conferência indicada de uma cena capital legada sem exigência adicional de MQM. Achados graves e críticos seguem abertos. A revisão entre autores ocorre antes da gravação e não substitui essa etapa.
 
 ## 5. Projetos com a CLI clássica
 

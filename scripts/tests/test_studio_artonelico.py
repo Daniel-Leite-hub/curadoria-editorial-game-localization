@@ -75,6 +75,8 @@ class TestStudioArTonelico(unittest.TestCase):
 
     def test_marcador_aprovado_sem_revisao_preserva_fallback_e_estado_bruto(self):
         self.scene_id = "Event/85.evd"
+        # Reproduza o marcador legado na cópia, mesmo se o catálogo original já tiver sido saneado.
+        self.conn.execute("UPDATE dialogues SET review_status='approved', reviewed='' WHERE id=?", (self.row(0)["id"],))
         before = self.row(0)
         self.assertEqual((before["review_status"], before["reviewed"]), ("approved", ""))
         exported = self.studio.select_final_text(before)

@@ -10,13 +10,15 @@
 
 <p align="center">
   <strong><a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/">Abrir a demonstração interativa</a></strong> &nbsp;·&nbsp;
-  <a href="#os-116-testes">116 testes</a> &nbsp;·&nbsp;
+  <a href="#os-138-testes">138 testes</a> &nbsp;·&nbsp;
   <a href="README.en.md" lang="en">English</a>
 </p>
 
 **Traduza e revise cenas de jogos sem perder a voz dos personagens.** A skill reúne as falas, o glossário e o que cada personagem já sabe. O Codex coordena a revisão cruzada. A ferramenta em Python confere os comandos do jogo e salva propostas no SQLite sem substituir o texto aprovado.
 
-**Novidades da v7.2.0** · [Um subagente por bloco](references/blocos.md) · [Auditoria MQM independente](references/red_team.md) · [Histórico por ocorrência](references/operacao.md)
+**Novidades da v7.4.0** · [Tradução integral](references/integral.md) · [Leitura oral por versão](references/revisao.md) · [Auditoria MQM em duas etapas](references/red_team.md)
+
+O mensageiro tem tempo de dizer o nome do traidor? Primeiro traduza a fala inteira e preserve a interrupção. Se surgir um alerta de duração, leve o texto completo para a conferência no jogo. A equipe decide sobre um possível corte só depois de ver a cena.
 
 ## Experimente no navegador
 
@@ -24,8 +26,8 @@ A [demonstração interativa](https://daniel-leite-hub.github.io/curadoria-edito
 
 | O que experimentar | O que observar |
 | --- | --- |
-| [Revisar dois blocos](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#review) | Escolha Ana para revisar o próprio bloco. A simulação recusa a autorrevisão. Escolha Beto, grave como agente principal e inverta os papéis no segundo bloco. |
-| [Repetir um lote e auditar a cena](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#review) | Após gravar, use **Repetir último lote**. A contagem permanece a mesma. A reviravolta exige uma auditoria MQM independente para concluir a rodada. |
+| [Revisar dois blocos](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#review) | Preserve a redação, registre a leitura oral e escolha Ana para revisar o próprio bloco. A simulação recusa a autorrevisão. Escolha Beto, grave como agente principal e inverta os papéis no segundo bloco. |
+| [Repetir um lote e auditar a cena](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#review) | Após gravar, use **Repetir último lote**. A contagem permanece a mesma. Na auditoria, leia primeiro as fontes da cena. Registre a leitura para liberar a comparação com o PT-BR. |
 | [Testar o validador](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#playground) | Selecione **Corrigido** e depois **Quebrar itálico**. Verifique o efeito sobre os cinco controles. Experimente também remover a cor ou inserir `seu {weapon}`. |
 | [Comparar as seis falas](https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/#compare) | Selecione os IDs 101 a 106 para ver japonês, inglês, rascunho, proposta e justificativa. As setas da cena percorrem as mesmas falas. |
 
@@ -50,7 +52,7 @@ A fala 106 fica pendente até que alguém confira se a cena dá pistas visuais s
 
 ## Execute a demonstração com SQLite
 
-Na raiz do projeto, com **Python 3.10 ou superior**, execute o comando abaixo. O [roteiro local](demo/run_review.py) simula os autores e o auditor, usa a CLI real e confere os recibos em uma cópia temporária do catálogo fictício. Funciona offline com a biblioteca padrão.
+Na raiz do projeto, com **Python 3.10 ou superior**, execute o comando abaixo. O [roteiro local](demo/run_review.py) simula os dois autores, o leitor de PT-BR e o auditor, usa a CLI real e confere os recibos em uma cópia temporária do catálogo fictício. Funciona offline com a biblioteca padrão.
 
 ```bash
 python -B demo/run_review.py
@@ -58,7 +60,7 @@ python -B demo/run_review.py
 
 ## Instalar no Codex
 
-O pacote para instalação está temporariamente indisponível para download. Se você já tem uma cópia da skill, siga estes passos.
+Use uma cópia da branch [`main`](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/tree/main). Em **Code → Download ZIP**, extraia o arquivo e renomeie a pasta que contém `SKILL.md` para `curadoria-editorial-game-localization`.
 
 1. Se estiver atualizando, guarde a pasta anterior fora do diretório de skills.
 2. Coloque a pasta `curadoria-editorial-game-localization` em `$HOME/.codex/skills/` ou em `$CODEX_HOME/skills/` se você personalizou o caminho.
@@ -72,11 +74,11 @@ Para trabalhar com um jogo, defina no [perfil SQLite](profiles/entries.json) a c
 
 ## Da leitura à aprovação
 
-1. **Leia a cena inteira.** Identifique interlocutores, escolhas e o momento da virada. Em `direct`, escreva a primeira proposta a partir das fontes. Em `review`, examine também o PT-BR existente e a última decisão.
-2. **Revise os blocos.** A partir de dois blocos, o agente principal cria um subagente por bloco. Cada autor revisa outro bloco. Em uma sequência narrativa, o próximo autor só começa a traduzir depois que o principal grava e confere a etapa anterior e repassa o contexto. Blocos independentes podem avançar em paralelo.
-3. **Valide e salve.** Só o agente principal grava no banco. Ele confere as ocorrências e a versão de cada parecer. Se o texto mudar, a nova versão volta à revisão. Uma proposta mantém a aprovação anterior disponível para exportação.
-4. **Confira a cena.** Prólogos, reviravoltas, mortes-chave, clímax e epílogos exigem uma auditoria de qualidade independente (MQM), salvo dispensa expressa. Dúvidas de imagem ou áudio ficam na fila de verificação no jogo (LQA).
-5. **Aprove apenas o que foi autorizado.** O relatório de decisões mede a cobertura do trabalho. O de aprovações mostra quais textos têm aprovação vigente.
+1. **Leia a cena inteira.** Identifique interlocutores, escolhas, virada e divergências entre as fontes. Em `direct`, escreva antes de ver o rascunho. Em `review`, examine também o PT-BR existente. Valide a leitura, confira as referências de voz e preserve a primeira redação com `seal`.
+2. **Leia o diálogo em voz alta.** Um leitor independente recebe apenas o PT-BR. Ele confere voz, ritmo e repetições. Registre o parecer oral antes de enviar a versão ao revisor cruzado.
+3. **Distribua os blocos e confira cada versão.** A partir de dois blocos, o agente principal designa um subagente por bloco. Cada autor revisa outro bloco depois da leitura oral. Se o texto mudar, repita os pareceres. Só o principal grava. Em sequências narrativas, ele confere a gravação e repassa o contexto antes da próxima tradução.
+4. **Audite cada cena do protocolo 7.4.** O auditor independente lê as fontes e registra sua interpretação antes de receber o PT-BR. A auditoria de qualidade (MQM) confere omissões, acréscimos e intenção por fala. Só uma cena capital legada sem outra exigência de MQM admite dispensa expressa.
+5. **Aprove apenas o que foi autorizado.** O relatório de decisões mede a cobertura do trabalho. O de aprovações mostra quais textos têm aprovação vigente. Encaminhe dúvidas visuais e de áudio para conferência no jogo (LQA).
 
 <details>
 <summary><strong>Comandos por etapa e diferenças para a versão 6</strong></summary>
@@ -85,11 +87,12 @@ A interface de linha de comando (CLI) valida os arquivos e registra as decisões
 
 | Objetivo | Comandos do fluxo por perfil |
 | --- | --- |
-| Preparar o catálogo e a cena | `backup` → `status` → `prepare` → `validate-brief` |
+| Preparar o catálogo e a cena | `backup` → `status` → `prepare --integral` → `validate-brief` → `seal` |
+| Registrar a leitura oral | `oral-input` → `record-review --stage oral` |
 | Conferir e aplicar um bloco | `check` → `apply` |
-| Conferir e aplicar uma rodada com revisão cruzada | `review-block` → `check-blocks` → `apply-blocks` |
-| Auditar termos e encaminhar dúvidas visuais | `audit-canon` e `export-lqa` |
-| Preparar e registrar a auditoria independente | `mqm-input` → `mqm-report --record` |
+| Conferir e aplicar uma rodada com revisão cruzada | `review-block` → `record-review --stage cross` → `check-blocks` → `apply-blocks` |
+| Auditar termos e encaminhar dúvidas visuais | `audit-canon`, `export-fit` e `export-lqa` |
+| Preparar e registrar a auditoria independente | `mqm-input --sources-only` → `mqm-input --reading` → `mqm-report --record` → `review-history` |
 | Medir cobertura e aprovações separadamente | `close --level decisions` e `close --level approved` |
 
 No fluxo por perfil, aprovar exige a ação `approve`, a opção `--approve` e autorização para as ocorrências. **O comando clássico `apply-subbatch` escreve no campo aprovado.** Use um único fluxo de gravação por rodada. Consulte a [CLI clássica](references/ferramental_cli.md) e os [contratos da versão 6](references/schemas.md) para projetos anteriores.
@@ -107,15 +110,17 @@ O [perfil de Ar tonelico](profiles/artonelico.json) depende de um Studio local c
 
 </details>
 
-## Os 116 testes
+## Os 138 testes
 
-**Os 116 testes passaram localmente na versão 7.2.0.** O [GitHub Actions](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml) executa a suíte e as duas demonstrações em Python 3.10, 3.12 e 3.13. Em cada versão, 113 testes passam e os 3 que dependem do Studio local ficam de fora.
+**Os 138 testes passaram localmente na versão 7.4.0.** O [GitHub Actions](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml) executa a suíte e as duas demonstrações em Python 3.10, 3.12 e 3.13. Em cada versão, 135 testes passam e os 3 que dependem do Studio local ficam de fora.
 
 | Cobertura | Testes |
 | --- | ---: |
 | [CLI clássica e validação editorial](scripts/tests/test_curadoria.py) | 72 |
 | [Perfis, catálogo e fluxo do Codex](scripts/tests/test_codex.py) | 18 |
-| [Blocos e revisão cruzada](scripts/tests/test_blocos.py) | 14 |
+| [Blocos e revisão cruzada](scripts/tests/test_blocos.py) | 15 |
+| [Leitura e tradução integral](scripts/tests/test_integral.py) | 13 |
+| [Pareceres por versão e auditoria cega](scripts/tests/test_revisao.py) | 8 |
 | [Regras de continuidade e qualidade](scripts/tests/test_regras.py) | 9 |
 | [Integração com o Studio de Ar tonelico](scripts/tests/test_studio_artonelico.py) | 3 |
 
@@ -134,7 +139,7 @@ Para incluir as três [integrações opcionais](references/operacao.md), aponte 
 | --- | --- |
 | Traduz e revisa diálogos | [Voz, sentido e ritmo](references/criterios_editoriais.md) · [Comandos, variáveis e limites de tela](references/tecnico_tokens.md) |
 | Coordena a curadoria | [Instruções da skill](SKILL.md) · [Revisão cruzada e continuidade](references/blocos.md) |
-| Audita a qualidade | [Protocolo MQM](references/red_team.md) · [Exemplo de parecer](examples/parecer_mqm_exemplo.json) |
+| Audita a qualidade | [Protocolo MQM](references/red_team.md) · [Exemplo de parecer legado](examples/parecer_mqm_exemplo.json) |
 | Integra outro jogo | [Perfis, formatos e comandos](references/operacao.md) · [Configuração do Codex](agents/openai.yaml) |
 
 ---

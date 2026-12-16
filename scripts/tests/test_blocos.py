@@ -59,6 +59,13 @@ class TestRodada(unittest.TestCase):
         self.assertTrue(all(r["replayed"] for r in self.run_round()["receipts"]))
         self.assertEqual(self.fx.sql("SELECT count(*) FROM ce_history"), [(2,)])
 
+    def test_auditor_distinto_do_revisor_cruzado(self):
+        self.run_round()
+        f = self.fx
+        report = f.report(f.packet(), evaluated_ids=[["A",1]], reviewer="AGENTE-2", review_type="independent")
+        f.review(report, "--record", expected=2)
+        f.review(dict(report, reviewer="auditor"), "--record")
+
     def test_autorrevisao_ou_autor_repetido(self):
         self.change("parecer1", reviewer="agente-1")
         self.blocked()

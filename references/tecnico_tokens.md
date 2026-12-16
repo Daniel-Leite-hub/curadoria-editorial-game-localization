@@ -22,7 +22,7 @@ O Hard Gate bloqueia **artigos, contrações, possessivos (`meu/seu/nosso`), dem
 
 ## 3. Quebras de Linha (`\n`), CPS e Atlas de Glifos
 - **Grupos de Fôlego:** Quebre nas fronteiras sintáticas (sem isolar artigo, preposição curta ou clítico antes de `\n` e sem pontuação órfã `\n,`; reticências `\n...` são válidas). Use `--ignore-newlines` em engines com *word-wrap* dinâmico.
-- **CPS Cronometrado (`--duration-col` + `--max-cps`):** `17.0` cutscene adulta, `14.0` gameplay ativo/combate, `13.0` infantil.
+- **CPS com duração medida.** Use apenas para triagem posterior. Preserve o texto integral e discuta cortes após a tradução. Referências usuais de `17.0` cutscene adulta, `14.0` gameplay ativo/combate, `13.0` infantil.
 - **Atlas de Glifos (`--disallow-chars` / `--ascii-punctuation` / `policies.disallow_chars`):** Bloqueia no Hard Gate glifos ausentes na fonte do jogo (`—`, `…`, `“”`) antes que renderizem como `□`.
 
 ## 4. Validação de Dossiê (`--dossier`), Cobertura 100% e Anti-*Context Rot*

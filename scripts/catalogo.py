@@ -37,7 +37,7 @@ def read_json(path):
     return value
 
 
-def write_json(path, value):
+def write_json(path, value, *, exclusive=False):
     dest = Path(path)
     require(dest.suffix.lower() == ".json", "A saída de dados deve ser um arquivo .json.")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -50,7 +50,10 @@ def write_json(path, value):
             f.write("\n")
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, dest)
+        if exclusive:
+            os.link(tmp, dest)  # Publica a primeira redação sem substituir um arquivo existente.
+        else:
+            os.replace(tmp, dest)
     finally:
         if tmp is not None:
             tmp.unlink(missing_ok=True)

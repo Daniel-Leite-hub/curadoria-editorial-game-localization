@@ -10,7 +10,7 @@ def label(value, field):
     return value
 
 
-def review_packet(dossier, brief, batch):
+def review_packet(dossier, brief, batch, *, individual=False):
     """A revisão vê as fontes e o candidato antes de qualquer gravação."""
     scene = dossier["scene_id"]
     for doc in (brief, batch):
@@ -23,21 +23,28 @@ def review_packet(dossier, brief, batch):
     require(isinstance(batch["decisions"], list) and batch["decisions"], "Lote sem decisões.")
     lines = []
     for item in batch["decisions"]:
-        require(isinstance(item, dict) and set(item) <= {"id", "expected", "action", "text", "note"},
+        fields = {"id", "expected", "action", "text", "note"}
+        if individual and isinstance(item, dict) and item.get("action") == "resolve_lqa":
+            fields.add("evidence")
+        require(isinstance(item, dict) and set(item) <= fields,
                 "Campos inesperados em decisão delegada.")
         source = targets.pop(pack(item["id"]), None)
         require(source and item["expected"] == source["expected"], "ID duplicado, inelegível ou versão divergente.")
         action = item["action"]
-        require(action in ("propose", "keep", "pending_source", "pending_ingame"),
+        require(action in ("propose", "keep", "pending_source", "pending_ingame")
+                or (individual and action == "resolve_lqa"),
                 "Ação fora do escopo da curadoria delegada.")
-        if action in ("keep", "propose"):
+        if action in ("keep", "propose", "resolve_lqa"):
             require(isinstance(item.get("text"), str) and item["text"].strip(),
-                    "A revisão exige ver o texto efetivo de keep e propose.")
+                    "A revisão exige ver o texto efetivo de keep, propose e resolve_lqa.")
         line = {k: v for k, v in source.items() if k not in ("current", "editorial", "expected")}
         line.update(action=action, pt_br=item.get("text"))
         if action in ("pending_source", "pending_ingame"):
             line["pending_reason"] = item.get("note")
         lines.append(line)
+    if dossier.get("context_spec", {}).get("review_protocol"):
+        order = {pack(e["id"]): n for n, e in enumerate(dossier["block_entries"])}
+        lines.sort(key=lambda line: order[pack(line["id"])])
     return {"scene_id": scene, "batch_id": batch_id, "languages": dossier["languages"], "lines": lines,
             "review_hash": digest([dossier, brief, batch])}
 
@@ -85,6 +92,8 @@ def checked_parts(plan_file, output=None, selected=None):
             seen.update(scoped)
             trace = {"block_id": names[i], "author": authors[i], "reviewer": reviewer,
                      "review_hash": packet["review_hash"], "evaluated_ids": report["evaluated_ids"]}
+            if dossier.get("context_spec", {}).get("review_protocol"):
+                trace["report_hash"] = digest(report)
             if sequential:
                 trace["previous_block"] = names[i-1] if i else None
             parts.append((dossier, brief, batch, trace))

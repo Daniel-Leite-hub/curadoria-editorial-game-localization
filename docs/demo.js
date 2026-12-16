@@ -126,6 +126,9 @@ const blocks = [
 ];
 const reviewers = [...document.querySelectorAll("[data-author]")];
 let saved = 0;
+let sealed = false;
+let oral = false;
+let sourcesRead = false;
 let reviewed = false;
 let audited = false;
 let eventName = "";
@@ -134,10 +137,13 @@ function showRound() {
   const block = blocks[saved];
   const last = blocks[saved - 1];
   const messages = {
+    seal: t("Redação preservada. O leitor recebe só o diálogo em português.", "Draft preserved. The reader gets only the Portuguese dialogue."),
+    oral: t("Leitura registrada para esta versão. Escolha outro autor para a revisão cruzada.", "Reading recorded for this revision. Choose a different author for peer review."),
+    reading: t("Leitura registrada. Agora compare a interrupção com o PT-BR.", "Reading recorded. Now compare the interruption with the Portuguese line."),
     self: t("Autorrevisão recusada. Escolha o outro autor.", "Self-review rejected. Choose the other author."),
     reviewed: t("O parecer cobre as três falas. O agente principal já pode gravar.", "The review covers all three lines. The lead agent can now save."),
     saved: t("B01 gravado e conferido. Beto recebe o contexto atualizado.", "B01 saved and verified. Beto gets the updated scene context."),
-    blocked: t("B02 gravado. A reviravolta exige auditoria independente antes do fechamento.", "B02 saved. This plot twist needs an independent audit before the scene can close."),
+    blocked: t("B02 gravado. Toda cena do protocolo 7.4 exige auditoria independente.", "B02 saved. Every scene under protocol 7.4 needs an independent audit."),
     replay: t("Recibo recuperado. Nenhuma decisão duplicada.", "Receipt retrieved. No duplicate decisions."),
     audited: t("Auditoria simulada concluída. As seis decisões estão cobertas. A fala 106 continua na fila de LQA.", "Simulated audit complete. All six lines have decisions. Line 106 remains in the in-game LQA queue.")
   };
@@ -147,22 +153,52 @@ function showRound() {
     else step.removeAttribute("aria-current");
   });
 
+  const sample = $("sample");
+  sample.hidden = Boolean(block) ? !sealed || oral : audited;
+  sample.textContent = "";
   if (block) {
     $("task").textContent = block.id + " · " + t("Autoria de ", "Written by ") + block.author;
     $("context").textContent = reviewed
       ? block.reviewer + t(" revisou as falas ", " reviewed lines ") + block.range + "."
       : t("Quem deve revisar as falas ", "Who should review lines ") + block.range + "?";
+    if (!sealed) {
+      $("context").textContent = t("Leitura da cena validada. Guarde a primeira redação completa das falas ", "Scene reading validated. Preserve the full first draft of lines ") + block.range + ".";
+    } else if (!oral) {
+      $("context").textContent = saved
+        ? t("Leia em voz alta. O tom passa da ordem ao alívio?", "Read aloud. Does the tone shift from an order to relief?")
+        : t("Leia em voz alta. O nome do traidor chega no último fôlego?", "Read aloud. Does the traitor’s name come at the last possible moment?");
+      sample.lang = "pt-BR";
+      sample.textContent = lines.slice(3 * saved, 3 * saved + 3).map(row => row.text.replace(/<\/?color[^>]*>/g, "")).join("\n");
+    }
     $("save").textContent = t("Gravar ", "Save ") + block.id + t(" como principal", " as lead");
   } else {
     $("task").textContent = audited ? t("Decisões completas", "Decisions complete") : t("Fechamento pendente", "Closure pending");
     $("context").textContent = audited
       ? t("A cobertura das decisões não concede aprovações. A fala 106 depende da conferência visual do guarda no jogo.", "Decision coverage does not grant approval. Line 106 needs a visual check of the guard in the game.")
-      : t("Um auditor independente recebe as fontes e as propostas das seis falas, sem as notas dos autores.", "An independent auditor gets the sources and proposals for all six lines without the authors’ notes.");
+      : sourcesRead
+        ? t("MQM · 2/2. Compare as seis propostas com as fontes. Na fala 101, confira se o cargo continua no fim.", "MQM · 2/2. Compare all six proposals to the sources. In line 101, check whether the title still comes last.")
+        : t("MQM · 1/2. O auditor independente lê as seis fontes primeiro. Observe onde a fala 101 é interrompida.", "MQM · 1/2. The independent auditor reads all six source lines first. Notice where line 101 cuts off.");
+    if (!audited) {
+      sample.removeAttribute("lang");
+      const row = lines[0];
+      const samples = [["ja", row.ja], ["en", row.en]];
+      if (sourcesRead) samples.push(["pt-BR", row.text]);
+      for (const [lang, text] of samples) {
+        const line = document.createElement("span");
+        line.lang = lang;
+        line.textContent = text;
+        if (sample.childNodes.length) sample.append("\n");
+        sample.append(line);
+      }
+    }
   }
 
-  reviewers.forEach(btn => btn.hidden = !block || reviewed);
+  $("seal").hidden = !block || sealed;
+  $("oral").hidden = !block || !sealed || oral;
+  $("reading").hidden = Boolean(block) || sourcesRead;
+  reviewers.forEach(btn => btn.hidden = !block || !oral || reviewed);
   $("save").hidden = !block || !reviewed;
-  $("audit").hidden = Boolean(block) || audited;
+  $("audit").hidden = Boolean(block) || !sourcesRead || audited;
   $("replay").hidden = !last;
   $("feedback").textContent = messages[eventName] || "";
   $("feedback").classList.toggle("error", eventName === "self" || eventName === "blocked");
@@ -171,10 +207,18 @@ function showRound() {
     const p = document.createElement("p");
     const detail = i < saved ? author + " → " + reviewer + t(" · 3 decisões", " · 3 decisions")
       : i > saved ? t("Aguarda B01", "Waiting for B01")
-      : reviewed ? t("Revisado", "Reviewed") : t("Aguarda revisão", "Awaiting review");
+      : reviewed ? t("Revisão cruzada concluída", "Peer review complete")
+      : oral ? t("Leitura oral registrada", "Read-aloud review recorded")
+      : sealed ? t("Redação preservada", "Draft preserved") : t("Aguarda redação", "Awaiting draft");
     p.textContent = id + " · " + detail;
     $("receipts").append(p);
   });
+  if (!block) {
+    const p = document.createElement("p");
+    p.textContent = audited ? t("MQM · 6 de 6 falas auditadas", "MQM · 6 of 6 lines audited")
+      : sourcesRead ? t("MQM · Fontes lidas", "MQM · Sources read") : t("MQM · Aguarda leitura", "MQM · Awaiting reading");
+    $("receipts").append(p);
+  }
   const pending = saved === 2 ? 1 : 0;
   $("counts").textContent = (3 * saved - pending) + t(" propostas · ", " proposals · ") +
     pending + t(pending ? " pendência" : " pendências", " pending") + t(" · 0 aprovações", " · 0 approvals");
@@ -186,8 +230,24 @@ function advance(event) {
   const next = $("choices").querySelector("button:not([hidden])");
   (next || $("reset")).focus({ preventScroll: true });
 }
+$("seal").onclick = () => {
+  if (saved === blocks.length || sealed) return;
+  sealed = true;
+  advance("seal");
+};
+$("oral").onclick = () => {
+  if (!sealed || oral) return;
+  oral = true;
+  advance("oral");
+};
+$("reading").onclick = () => {
+  if (saved !== blocks.length || sourcesRead) return;
+  sourcesRead = true;
+  advance("reading");
+};
 reviewers.forEach(button => {
   button.onclick = () => {
+    if (!oral || reviewed || !blocks[saved]) return;
     reviewed = button.dataset.author === blocks[saved].reviewer;
     if (reviewed) advance("reviewed");
     else {
@@ -199,7 +259,7 @@ reviewers.forEach(button => {
 $("save").onclick = () => {
   if (!reviewed || saved === blocks.length) return;
   saved++;
-  reviewed = false;
+  sealed = oral = reviewed = false;
   advance(saved === 1 ? "saved" : "blocked");
 };
 $("replay").onclick = () => {
@@ -207,13 +267,13 @@ $("replay").onclick = () => {
   showRound();
 };
 $("audit").onclick = () => {
-  if (saved !== blocks.length) return;
+  if (saved !== blocks.length || !sourcesRead || audited) return;
   audited = true;
   advance("audited");
 };
 $("reset").onclick = () => {
   saved = 0;
-  reviewed = audited = false;
+  sealed = oral = reviewed = sourcesRead = audited = false;
   advance("");
 };
 
@@ -285,7 +345,7 @@ const stages = [
     "Read the scene",
     "O modo direto oculta rascunhos. A revisão mostra o PT-BR e a decisão anterior. Registre quem fala, a virada e os termos recorrentes.",
     "Direct mode hides drafts. Review mode adds the current translation and prior decision. Record speakers, the turning point and recurring terms.",
-    "prepare · validate-brief"
+    "prepare --integral · validate-brief"
   ],
   [
     "Autoria por bloco",
@@ -295,18 +355,18 @@ const stages = [
     "sequential · --block"
   ],
   [
-    "Revisão cruzada",
-    "Cross-review",
-    "Outro autor revisa todas as ocorrências do bloco. Se a proposta mudar, peça novo parecer para a versão atual.",
-    "A different author reviews every occurrence in the block. An edited proposal needs a new review of that exact revision.",
-    "review-block · check-blocks"
+    "Leitura oral e revisão cruzada",
+    "Read-aloud and peer review",
+    "Preserve o texto completo. Um leitor confere o PT-BR antes de outro autor comparar cada fala com as fontes. Repita os pareceres após editar.",
+    "Preserve the full draft. A reader checks the Portuguese before another author compares each line to its sources. Repeat both reviews after edits.",
+    "seal · oral-input · record-review · review-block · check-blocks"
   ],
   [
     "Validação técnica",
     "Technical checks",
     "Confira comandos literais, variáveis, glifos e velocidade de leitura. O relatório destaca repetições, compressão e expansão para análise editorial.",
     "Check literal controls, variables, glyphs and reading speed. The report flags repetition, compression and expansion for editorial review.",
-    "validation.literal_controls · process"
+    "validation.literal_controls · process · export-fit"
   ],
   [
     "Gravação e retomada",
@@ -318,9 +378,9 @@ const stages = [
   [
     "Auditoria MQM",
     "Independent MQM audit",
-    "A auditoria MQM classifica erros por categoria e gravidade. Prólogos, reviravoltas, mortes-chave, clímax e epílogos exigem avaliação independente, salvo dispensa expressa. Um erro crítico exige reavaliação.",
-    "Multidimensional Quality Metrics (MQM) groups issues by category and severity. Prologues, plot twists, key deaths, climaxes and epilogues require an independent audit unless explicitly waived. Critical findings require reassessment.",
-    "mqm-input · mqm-report --record"
+    "Cada cena no protocolo 7.4 exige um auditor independente. Ele registra sua leitura das fontes antes de ver a tradução. Depois verifica omissões, acréscimos e intenção por fala.",
+    "Every scene under protocol 7.4 requires an independent auditor. They record a reading of the sources before seeing the translation, then check each line for omissions, additions and changes of intent.",
+    "mqm-input --sources-only · mqm-input --reading · mqm-report --record"
   ],
   [
     "Cobertura e aprovação",
@@ -333,10 +393,10 @@ const stages = [
 
 function localize() {
   document.documentElement.lang = t("pt-BR", "en");
-  document.title = t("Curadoria editorial de jogos em PT-BR", "Game localization into Brazilian Portuguese") + " · v7.2.0";
+  document.title = t("Curadoria editorial de jogos em PT-BR", "Game localization into Brazilian Portuguese") + " · v7.4.0";
   document.querySelector('meta[name="description"]').content = t(
-    "Experimente a curadoria de seis falas em PT-BR com revisão cruzada, controle de variáveis e auditoria MQM. Skill para Codex v7.2.0 com 116 testes.",
-    "Review six lines of Brazilian Portuguese dialogue, check variables and run a simulated MQM audit. Codex skill v7.2.0 with 116 tests.");
+    "Experimente a curadoria de seis falas em PT-BR com revisão cruzada, controle de variáveis e auditoria MQM. Skill para Codex v7.4.0 com 138 testes.",
+    "Review six lines of Brazilian Portuguese dialogue, check variables and run a simulated MQM audit. Codex skill v7.4.0 with 138 tests.");
   translated.forEach(([el, pt]) => el.textContent = t(pt, el.dataset.en));
   $("langToggle").textContent = t("EN", "PT-BR");
   $("langToggle").lang = t("en", "pt-BR");

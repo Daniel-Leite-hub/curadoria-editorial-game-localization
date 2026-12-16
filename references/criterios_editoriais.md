@@ -8,7 +8,7 @@
 Na **Tradução Direta em Díade (`JA + EN → PT-BR`)**, rascunhos prévios são ocultados (`--strip-draft` padrão). Em **modelos de raciocínio profundo (*high-reasoning*)**, blinde a tradução contra dois desvios:
 1. **Enobrecimento Lexical (*Overthinking Guard*):** Não infle o vocabulário, não explicite subtextos e não "literaturize" falas simples. Trocar *"tô acabado"* por *"encontro-me prostrado"* na boca de um soldado ou jovem é erro grave (`Fluency/Register-Ennoblement`). Use o raciocínio profundo para achar a construção oral brasileira mais natural para a partícula japonesa.
 2. **Contaminação pela Localização `EN`:** O inglês frequentemente adiciona sarcasmo/piadas onde o japonês é sóbrio (*punch-up*), explicita sujeitos ocultos, apaga níveis de polidez no pronome único `"you"` e impõe voz passiva ou possessivos redundantes.
-- **Regra Soberana:** Use o `EN` apenas como apoio de desambiguação e régua espacial. Mapeie divergências em `ja_en_divergence_watch` no `scene_brief.json` e **siga 100% o sentido, a temperatura e a elipse do `JA`**.
+- **Regra Soberana:** Use o `EN` apenas como apoio de desambiguação e referência técnica quando o motor assim exigir. Mapeie divergências em `ja_en_divergence_watch` no `scene_brief.json` e **siga 100% o sentido, a temperatura e a elipse do `JA`**.
 
 ### 1. Traduzir a Cena, Não a Linha — Ação Verbal e Foco Terminal
 - Diálogo é **ação verbal tática** (intimidar, sondar, desconversar, ferir, amparar) movida pela tensão entre *texto* e *subtexto*.
@@ -19,13 +19,13 @@ Na **Tradução Direta em Díade (`JA + EN → PT-BR`)**, rascunhos prévios sã
 ### 2. *Beat Alignment*, Sincronia Cinésica e CPS (Cutscene vs. Gameplay Ativo)
 - **Falas Interrompidas (`—` ou `...`):** Quando um personagem é cortado, **a palavra-gatilho ou segredo quase revelado deve ficar no fim exato da linha** (`"Eu vi as cartas ontem! Quem nos traiu foi o chanceler—"`). O validador desacopla `\n` das tags inline, permitindo mover `<color=...>` entre linhas. Em motores sem glifo `—` (`U+2014`), siga `disallow_chars` / `--ascii-punctuation` (`--`).
 - **Três Regimes de Tempo e Espaço:**
-  1. **Cutscene Passiva (*Auto-Advance*):** Alinhe palavras de impacto ao gesto e respeite **≤ 17 CPS** (adulto) / **≤ 13 CPS** (infantil), teto usual ~42 chars/linha (`--duration-col` + `--max-cps 17`).
-  2. **Gameplay Ativo e Combate (*Split Visual Attention*):** Atenção dividida entre ação e HUD; mire em **≤ 14 CPS** (`--max-cps 14`) e orações curtas.
-  3. **Caixas Manuais (*Click-to-Advance*) vs. Dublagem PT-BR:** Priorize precisão dramática dentro de `--max-line-chars`. Se for roteiro de dublagem PT-BR, aplique isocronia e sincronia bilabial (`/p, b, m/`) em closes.
-- **Taxas de Expansão:** `EN → PT-BR`: +20% a +35%; `JA → PT-BR`: +50% a +150% em prosa e até +200%–300% em rótulos curtos de UI (`--expansion-ref-col text_en`).
+  1. **Cutscene Passiva (*Auto-Advance*):** Alinhe a fala ao gesto sem omitir conteúdo. Com duração medida, 17 CPS para adultos e 13 para crianças servem para triagem posterior.
+  2. **Gameplay Ativo e Combate (*Split Visual Attention*):** Registre a atenção dividida entre ação e HUD. Confira depois os casos acima de 14 CPS.
+  3. **Caixas Manuais (*Click-to-Advance*) vs. Dublagem PT-BR:** Preserve a precisão dramática. Encaminhe alertas de largura para a conferência posterior. Se for roteiro de dublagem PT-BR, aplique isocronia e sincronia bilabial (`/p, b, m/`) em closes.
+- **Texto integral.** Não use a extensão do JA ou do EN, a duração nem a largura como meta de escrita. Guarde a versão integral e discuta qualquer redução com o usuário após a tradução.
 
 ### 3. Sincronia com Escolhas do Jogador e Ramos Não Lineares
-- Traduza sempre em conjunto: **(1)** fala antecedente do NPC, **(2)** todas as opções exibidas (diferenciando intenção pragmática na largura do botão) e **(3)** a reação imediata de cada ramo.
+- Traduza sempre em conjunto: **(1)** fala antecedente do NPC, **(2)** todas as opções exibidas (diferenciando a intenção de cada opção) e **(3)** a reação imediata de cada ramo.
 - **Ramos Não Contíguos:** Quando as reações estiverem em IDs distantes por salto/ponteiro, extraia o dossiê com `--choice-links-col` e inspecione `branch_context_readonly` antes de fechar as opções.
 
 ### 4. Emissão Sonora e Vocalizações (Política de Projeto)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-validador_editorial.py (v7.2.0)
+validador_editorial.py (v7.4.0)
 Utilitário de linha de comando e biblioteca reutilizável para validação determinística
 (Hard Gate técnico + Soft Gate de higiene editorial, sociolinguística, prosódia, CPS e
 aderência ao dossiê/glossário) em projetos de tradução e curadoria editorial direta em
@@ -39,7 +39,7 @@ from collections import Counter
 from functools import lru_cache
 from typing import Tuple, List, Dict, Any, Optional, Iterable, Set
 
-VERSION = "7.2.0"
+VERSION = "7.4.0"
 
 # ============================================================================
 # 0. UTILITÁRIOS COMPARTILHADOS E MORFOLOGIA (importados pelo gerenciador_spotlight)
@@ -1100,9 +1100,35 @@ def extrair_politicas_dossie(dossie_ou_glossario: Optional[Dict[str, Any]]) -> D
     }
 
 
+_DEMONSTRATIVOS = {
+    "aquele": re.compile(r"(?:(?:n|d)?aquel[ea]s?|àquel[ea]s?|(?:n|d)?aquilo|àquilo)"),
+    "esse": re.compile(r"(?:n|d)?(?:ess[ea]s?|isso)"),
+    "este": re.compile(r"(?:n|d)?(?:est[ea]s?|isto)"),
+}
+
+
+def ecos_lexicais(texto):
+    """Detecte famílias de demonstrativos próximos sem confundir 'esta' com 'está'."""
+    matches = list(_PALAVRA_REGEX.finditer(texto))
+    words = [m.group().casefold() for m in matches]
+    alerts = []
+    for family, pattern in _DEMONSTRATIVOS.items():
+        hits = [(i, w) for i, w in enumerate(words, 1) if pattern.fullmatch(w)]
+        for i in range(len(hits)-2):
+            if hits[i+2][0]-hits[i][0] < ECHO_WINDOW_WORDS:
+                excerpt = texto[matches[hits[i][0]-1].start():matches[hits[i+2][0]-1].end()]
+                alerts.append({"family": family, "excerpt": excerpt, "positions": [n for n, _ in hits[i:i+3]],
+                               "words": [w for _, w in hits[i:i+3]]})
+                break
+    return alerts
+
+
 def _auditar_ecos(texto_limpo: str) -> List[str]:
     """Detecta terminações idênticas próximas (janela de ECHO_WINDOW_WORDS palavras)."""
     avisos: List[str] = []
+    for echo in ecos_lexicais(texto_limpo):
+        avisos.append("[Eco lexical] " + echo["excerpt"] +
+                      ". Confira a intenção e o ritmo. Preserve repetições expressivas.")
     palavras = [p.lower() for p in _PALAVRA_REGEX.findall(texto_limpo)]
     for rotulo, regex_fim, minimo in ECHO_GROUPS:
         posicoes = [
@@ -1240,7 +1266,7 @@ def auditar_estilo_editorial(
         if cps is not None and cps > max_cps:
             avisos.append(
                 f"[CPS] Velocidade de leitura elevada ({cps:.1f} CPS > limite {max_cps:.1f} CPS em {duracao_segundos:.2f}s). "
-                "Enxugue sílabas/palavras sem perder subtexto (Critério 2)."
+                "Preserve o texto integral. Confira a duração no jogo após a tradução e discuta qualquer corte com o usuário."
             )
 
     return avisos
