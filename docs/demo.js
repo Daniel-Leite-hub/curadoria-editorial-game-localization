@@ -393,10 +393,10 @@ const stages = [
 
 function localize() {
   document.documentElement.lang = t("pt-BR", "en");
-  document.title = t("Curadoria editorial de jogos em PT-BR", "Game localization into Brazilian Portuguese") + " · v7.4.0";
+  document.title = t("Curadoria editorial de jogos em PT-BR", "Game localization into Brazilian Portuguese") + " · v7.5.0";
   document.querySelector('meta[name="description"]').content = t(
-    "Experimente a curadoria de seis falas em PT-BR com revisão cruzada, controle de variáveis e auditoria MQM. Skill para Codex v7.4.0 com 138 testes.",
-    "Review six lines of Brazilian Portuguese dialogue, check variables and run a simulated MQM audit. Codex skill v7.4.0 with 138 tests.");
+    "Experimente a curadoria de seis falas em PT-BR com revisão cruzada, controle de variáveis e auditoria MQM. Skill para Codex v7.5.0 com 149 testes.",
+    "Review six lines of Brazilian Portuguese dialogue, check variables and run a simulated MQM audit. Codex skill v7.5.0 with 149 tests.");
   translated.forEach(([el, pt]) => el.textContent = t(pt, el.dataset.en));
   $("langToggle").textContent = t("EN", "PT-BR");
   $("langToggle").lang = t("en", "pt-BR");

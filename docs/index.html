@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Curadoria editorial de jogos em PT-BR · v7.4.0</title>
-  <meta name="description" content="Experimente a curadoria de seis falas em PT-BR com revisão cruzada, controle de variáveis e auditoria MQM. Skill para Codex v7.4.0 com 138 testes.">
-  <meta property="og:title" content="Curadoria editorial de jogos em PT-BR · v7.4.0">
-  <meta property="og:description" content="Dois autores, seis falas e uma reviravolta. Experimente a revisão cruzada e a auditoria MQM. 138 testes locais.">
-  <meta property="og:image" content="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/assets/preview-v7.4.0.png">
-  <meta property="og:image:alt" content="Curadoria editorial de jogos em PT-BR. Versão 7.4.0 com 138 testes locais.">
+  <title>Curadoria editorial de jogos em PT-BR · v7.5.0</title>
+  <meta name="description" content="Experimente a curadoria de seis falas em PT-BR com revisão cruzada, controle de variáveis e auditoria MQM. Skill para Codex v7.5.0 com 149 testes.">
+  <meta property="og:title" content="Curadoria editorial de jogos em PT-BR · v7.5.0">
+  <meta property="og:description" content="Dois autores, seis falas e uma reviravolta. Experimente a revisão cruzada e a auditoria MQM. 149 testes locais.">
+  <meta property="og:image" content="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/assets/banner-pt.png">
+  <meta property="og:image:alt" content="Curadoria editorial de jogos em PT-BR. O mensageiro é interrompido ao revelar o traidor.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="alternate" hreflang="pt-BR" href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/">
@@ -42,7 +42,7 @@
   <main id="top" class="wrap">
     <section class="hero">
       <div>
-        <div class="kicker"><span data-en="Codex skill">Skill para Codex</span> · v7.4.0</div>
+        <div class="kicker"><span data-en="Codex skill">Skill para Codex</span> · v7.5.0</div>
         <h1><span data-en="Game localization">Curadoria editorial</span> <em data-en="into Brazilian Portuguese">de jogos em PT-BR</em></h1>
         <p data-en="A messenger has one breath left to name a traitor. Explore six lines of dialogue, choose who reviews each block and find out what it takes to close the scene.">O mensageiro revela o traidor no último fôlego. Explore seis falas, escolha quem revisa cada bloco e descubra quando a cena pode ser encerrada.</p>
         <div class="buttons">
@@ -65,7 +65,7 @@
     </section>
     <noscript>Ative o JavaScript para interagir com a cena. Enable JavaScript for the interactive walkthrough.</noscript>
     <div class="facts">
-      <a href="#skills" data-en="138 local tests ↘">138 testes locais ↘</a>
+      <a href="#skills" data-en="149 local tests ↘">149 testes locais ↘</a>
       <span>Python 3.10+ · SQLite</span>
       <a id="guide" href="https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization#instalar-no-codex" data-en="Installation guide ↗">Guia de instalação ↗</a>
       <a href="#pipeline" data-en="Review workflow ↘">Etapas da curadoria ↘</a>
@@ -164,8 +164,9 @@
 
     <section id="skills">
       <div class="kicker" data-en="05 / Release checks">05 / Verificação da versão</div>
-      <h2 data-en="138 tests passed locally">138 testes passaram localmente</h2>
-      <p data-en="Version 7.4.0 passed all 138 tests, including three Studio integrations on isolated catalog copies. GitHub Actions runs 135 tests and skips those three on each Python version (3.10, 3.12 and 3.13).">A versão 7.4.0 passou nos 138 testes, incluindo três integrações com o Studio em cópias isoladas do catálogo. O GitHub Actions executa 135 testes e pula esses três em cada versão do Python (3.10, 3.12 e 3.13).</p>
+      <h2 data-en="149 tests passed locally">149 testes passaram localmente</h2>
+      <p data-en="Version 7.5.0 passed all 149 tests, including three Studio integrations on isolated catalog copies. GitHub Actions runs 146 tests and skips those three on each Python version (3.10, 3.12 and 3.13).">A versão 7.5.0 passou nos 149 testes, incluindo três integrações com o Studio em cópias isoladas do catálogo. O GitHub Actions executa 146 testes e pula esses três em cada versão do Python (3.10, 3.12 e 3.13).</p>
+      <p data-en="Solo mode is the default. The optional GPT + Gemini review uses Antigravity CLI and requires permission to send selected lines to Google. The browser demo runs locally.">O modo solo é o padrão. A revisão opcional com GPT e Gemini usa o Antigravity CLI e exige autorização para enviar as falas selecionadas ao Google. A demonstração roda no navegador.</p>
       <pre><code>python -B -m unittest discover -s scripts/tests -v
 python -B demo/run_review.py
 python -B demo/run_demo.py</code></pre>

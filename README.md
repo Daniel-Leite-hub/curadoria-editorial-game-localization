@@ -10,13 +10,15 @@
 
 <p align="center">
   <strong><a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/">Abrir a demonstração interativa</a></strong> &nbsp;·&nbsp;
-  <a href="#os-138-testes">138 testes</a> &nbsp;·&nbsp;
+  <a href="#os-149-testes">149 testes</a> &nbsp;·&nbsp;
   <a href="README.en.md" lang="en">English</a>
 </p>
 
 **Traduza e revise cenas de jogos sem perder a voz dos personagens.** A skill reúne as falas, o glossário e o que cada personagem já sabe. O Codex coordena a revisão cruzada. A ferramenta em Python confere os comandos do jogo e salva propostas no SQLite sem substituir o texto aprovado.
 
-**Novidades da v7.4.0** · [Tradução integral](references/integral.md) · [Leitura oral por versão](references/revisao.md) · [Auditoria MQM em duas etapas](references/red_team.md)
+**Novidades da v7.5.0** · [GPT + Gemini opcional, solo por padrão](references/dupla.md) · [Tradução integral](references/integral.md) · [Leitura oral por versão](references/revisao.md) · [Auditoria MQM em duas etapas](references/red_team.md)
+
+O modo solo continua como padrão. Para adicionar uma tradução independente, peça **“Revise este bloco com GPT e Gemini em paralelo”**. O modo duplo requer o Antigravity CLI autenticado e autorização para enviar as falas selecionadas ao Google. Confira a prévia local antes do envio. O Codex compara as versões sem gravar a resposta externa no catálogo.
 
 O mensageiro tem tempo de dizer o nome do traidor? Primeiro traduza a fala inteira e preserve a interrupção. Se surgir um alerta de duração, leve o texto completo para a conferência no jogo. A equipe decide sobre um possível corte só depois de ver a cena.
 
@@ -110,9 +112,9 @@ O [perfil de Ar tonelico](profiles/artonelico.json) depende de um Studio local c
 
 </details>
 
-## Os 138 testes
+## Os 149 testes
 
-**Os 138 testes passaram localmente na versão 7.4.0.** O [GitHub Actions](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml) executa a suíte e as duas demonstrações em Python 3.10, 3.12 e 3.13. Em cada versão, 135 testes passam e os 3 que dependem do Studio local ficam de fora.
+**Os 149 testes passaram localmente na versão 7.5.0.** O [GitHub Actions](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml) executa a suíte e as duas demonstrações em Python 3.10, 3.12 e 3.13. A configuração sem Studio prevê 146 testes e três integrações opcionais.
 
 | Cobertura | Testes |
 | --- | ---: |

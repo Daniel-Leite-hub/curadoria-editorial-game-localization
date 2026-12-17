@@ -10,13 +10,15 @@
 
 <p align="center">
   <strong><a href="https://daniel-leite-hub.github.io/curadoria-editorial-game-localization/?lang=en">Try the interactive demo</a></strong> &nbsp;·&nbsp;
-  <a href="#how-the-138-tests-run">138 tests</a> &nbsp;·&nbsp;
+  <a href="#how-the-149-tests-run">149 tests</a> &nbsp;·&nbsp;
   <a href="README.md" lang="pt-BR">Português (BR)</a>
 </p>
 
 **Translate game dialogue into Brazilian Portuguese without losing the character’s voice.** This Codex skill brings together the scene, the glossary and what each character knows at that point in the story. Codex coordinates peer review. The Python tools check engine commands and save proposals in SQLite while keeping approved lines available for export.
 
-**New in v7.4.0** · [Full translations](references/integral.md) · [Read-aloud review for each revision](references/revisao.md) · [Two-stage MQM audit](references/red_team.md)
+**New in v7.5.0** · [Optional GPT + Gemini, solo by default](references/dupla.md) · [Full translations](references/integral.md) · [Read-aloud review for each revision](references/revisao.md) · [Two-stage MQM audit](references/red_team.md)
+
+Solo mode remains the default. To add an independent translation, ask Codex to **review this block with GPT and Gemini in parallel**. This requires a signed-in Antigravity CLI and permission to send the selected lines to Google. Inspect the local preview first. Codex compares the drafts locally and keeps the external response out of the catalog.
 
 Can the messenger name the traitor before he runs out of breath? Translate the entire line first, including the interruption. If a timing check flags the result, take the full text into the game and discuss any cuts after seeing the scene.
 
@@ -99,9 +101,9 @@ If available, `$traducao-jogos-ptbr` helps set up the project and `$ptbr-transla
 
 </details>
 
-## How the 138 tests run
+## How the 149 tests run
 
-**All 138 tests passed locally for v7.4.0**, including three integrations that exercise a compatible Studio on isolated catalog copies. [GitHub Actions](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml) runs the suite on Python 3.10, 3.12 and 3.13. Each run passes 135 tests and skips the three that need the local Studio. Both offline demos run on each version.
+**All 149 tests passed locally for v7.5.0**, including three integrations that exercise a compatible Studio on isolated catalog copies. [GitHub Actions](https://github.com/Daniel-Leite-hub/curadoria-editorial-game-localization/actions/workflows/ci.yml) runs the suite on Python 3.10, 3.12 and 3.13. Without Studio, the suite includes 146 tests and skips three optional integrations. Both offline demos run on each version.
 
 | Coverage | Tests |
 | --- | ---: |

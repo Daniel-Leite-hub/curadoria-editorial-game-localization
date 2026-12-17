@@ -1,4 +1,4 @@
-"""Exercício offline da CLI 7.4.0 com autores, leitor de PT-BR e auditor simulados e uma cena do catálogo de exemplo."""
+"""Exercício offline da CLI 7.5.0 com autores, leitor de PT-BR e auditor simulados e uma cena do catálogo de exemplo."""
 import hashlib
 import json
 import os

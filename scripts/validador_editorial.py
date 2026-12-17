@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-validador_editorial.py (v7.4.0)
+validador_editorial.py (v7.5.0)
 Utilitário de linha de comando e biblioteca reutilizável para validação determinística
 (Hard Gate técnico + Soft Gate de higiene editorial, sociolinguística, prosódia, CPS e
 aderência ao dossiê/glossário) em projetos de tradução e curadoria editorial direta em
@@ -39,7 +39,7 @@ from collections import Counter
 from functools import lru_cache
 from typing import Tuple, List, Dict, Any, Optional, Iterable, Set
 
-VERSION = "7.4.0"
+VERSION = "7.5.0"
 
 # ============================================================================
 # 0. UTILITÁRIOS COMPARTILHADOS E MORFOLOGIA (importados pelo gerenciador_spotlight)

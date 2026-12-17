@@ -1,6 +1,6 @@
 # Protocolo de Auditoria Adversarial "Red Team" (Diversidade de Modelo, Dupla Cegueira e MQM)
 
-> Referência da skill `curadoria-editorial-game-localization` (7.4.0). Leitura exclusiva do **Auditor Red Team** (junto com [`criterios_editoriais.md`](criterios_editoriais.md)) e do Orquestrador ao despachá-lo.
+> Referência da skill `curadoria-editorial-game-localization` (7.5.0). Leitura exclusiva do **Auditor Red Team** (junto com [`criterios_editoriais.md`](criterios_editoriais.md)) e do Orquestrador ao despachá-lo.
 
 Na rodada integral, uma segunda leitura independente verifica fidelidade, voz e impacto das falhas. Primeiro o auditor interpreta as fontes. Só então recebe a versão vigente sem conhecer as conclusões dos autores. Preserve a redação integral. Não peça cortes por estimativa de encaixe.
 

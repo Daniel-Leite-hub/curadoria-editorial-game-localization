@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-gerenciador_spotlight.py (v7.4.0)
+gerenciador_spotlight.py (v7.5.0)
 Utilitário determinístico para operação da Arquitetura Escalável do Glossário Vivo
 (Glossário Mestre + Scene Spotlight com Inline Pinning e Poda Contextual de Matriz),
 Tradução Autoral Direta em Díade (JA Soberano + EN Estrutural -> PT-BR, sem rascunho prévio),
